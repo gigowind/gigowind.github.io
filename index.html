@@ -23,6 +23,8 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 .links{display:flex;gap:8px;margin:14px 0 8px}.links a{flex:1;text-align:center;background:var(--card);color:var(--ink);text-decoration:none;border-radius:12px;padding:12px 6px;font-weight:600;font-size:14px}
 .map{width:100%;height:420px;border:0;border-radius:14px;background:var(--card);margin-bottom:8px}
 h2{font-size:18px;margin:18px 0 6px}
+.why{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}.why ul{margin:6px 0 0;padding-left:4px;list-style:none}.why li{padding:4px 0;font-size:15px}
+.ley{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.ley span{color:#000;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
 </style></head><body>
 <h1>🪁 Kite Cumbuco</h1>
@@ -36,17 +38,24 @@ h2{font-size:18px;margin:18px 0 6px}
 </div>
 <div class="tabs" id="tabs"></div>
 <div id="hero"></div>
+<div id="why"></div>
+<h2>Hora por hora</h2>
+<div class="ley"><span style="background:#06d6a0">8–10 Ideal</span><span style="background:#a7e163">6–8 Bueno</span><span style="background:#ffd166">4–6 Justo</span><span style="background:#f8961e">2–4 Flojo</span><span style="background:#7d8b96">0–2 No da</span></div>
+<div class="sm" style="margin-bottom:6px">El color y el largo de la barra son la nota de 0 a 10 para tu equipo. Adentro: viento medio y r = ráfaga. Flecha = hacia dónde sopla. ± = cuánto difieren los modelos. 🌊 = marea (m) · 🌧 = lluvia (mm/h).</div>
 <div id="horas"></div>
+<div id="cmp"></div>
 <div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
 <h2>Radar de lluvia (en vivo)</h2>
 <iframe class="map" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=8&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
 <h2>Viento ahora (mapa)</h2>
 <iframe class="map" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=9&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
-<div class="leg">Consenso ponderado de ECMWF, GFS, ICON, GEM, Météo-France y UKMO (Open-Meteo), con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
+<div class="leg">Consenso ponderado de 8 modelos: ECMWF (Windy), GFS (Windguru/Windfinder), ICON (Windguru), UKMO, Météo-France, GEM, JMA y CMA, vía Open-Meteo, con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
 <script>
 {
 const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25},lag:{lat:-3.648,lon:-38.772,corr:1.15}};let LAT,LON,CORR;
-const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICON",1],gem_seamless:["GEM",.8],meteofrance_seamless:["MF",1],ukmo_seamless:["UKMO",1.2]};
+const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICON",1],gem_seamless:["GEM",.8],meteofrance_seamless:["MF",1],ukmo_seamless:["UKMO",1.2],jma_seamless:["JMA",.7],cma_grapes_global:["CMA",.7]};
+// Qué modelo usa cada web, para comparar
+const WEBS=[["Windguru","GFS · ICON","https://www.windguru.cz/68535",["GFS","ICON"]],["Windy","ECMWF","https://www.windy.com/-3.615/-38.730",["ECMWF"]],["Windfinder","GFS","https://www.windfinder.com/forecast/cumbuco",["GFS"]]];
 const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0;
 try{for(const k of["peso","kite","lugar","modelo","lineas"]){const v=localStorage.getItem("k_"+k);if(v)$(k).value=v}}catch(e){}
@@ -74,18 +83,19 @@ function calc(){
   const out=[];
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13);if(h<6||h>17)return;
-    let W=0,v=0,r=0,s=0,c=0,ll=0;const vs=[];
+    let W=0,v=0,r=0,s=0,c=0,ll=0;const vs=[],pm={};
     for(const[k,[n,w]]of Object.entries(MOD)){
       const a=H["wind_speed_10m_"+k]?.[i];if(a==null)continue;
       const aa=a*CORR,rr=(H["wind_gusts_10m_"+k]?.[i]??a)*CORR,dd=H["wind_direction_10m_"+k]?.[i]??90;
       W+=w;v+=aa*w;r+=rr*w;ll+=(H["precipitation_"+k]?.[i]||0)*w;
-      s+=Math.sin(dd*Math.PI/180)*w;c+=Math.cos(dd*Math.PI/180)*w;vs.push(aa);
+      s+=Math.sin(dd*Math.PI/180)*w;c+=Math.cos(dd*Math.PI/180)*w;vs.push(aa);pm[n]=aa;
     }
     if(!W)return;v/=W;r/=W;ll/=W;
     const d=(Math.atan2(s,c)*180/Math.PI+360)%360;
     const mu=vs.reduce((a,b)=>a+b,0)/vs.length,sp=Math.sqrt(vs.reduce((a,b)=>a+(b-mu)**2,0)/vs.length);
     const j=M?M.time.indexOf(t):-1,marea=j>=0?M.sea_level_height_msl[j]:null,ola=j>=0?M.wave_height[j]:null;
-    out.push({t,h,v,r,d,ll,sp,marea,ola,sc:score(v,r,d,ll,sp,marea,need,lag,top)});
+    const j2=M?M.time.indexOf(t.slice(0,11)+String(h+1).padStart(2,"0")+":00"):-1,tend=(j2>=0&&marea!=null)?M.sea_level_height_msl[j2]-marea:0;
+    out.push({t,h,v,r,d,ll,sp,marea,ola,pm,tend,sc:score(v,r,d,ll,sp,marea,need,lag,top)});
   });
   return{out,need,top};
 }
@@ -104,6 +114,29 @@ function render(){
     $("hero").innerHTML=`<div class="hero">Mejor momento<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
   }else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
     $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${top.h}h`:""}</div>`}
+  // Por qué esa ventana
+  const lag=$("lugar").value=="lag",av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  let why=[],cmp="";
+  const ref=best?best.c:fs.filter(x=>x.h>=12&&x.h<=16);
+  if(ref.length){
+    const vm=av(ref.map(x=>x.v)),rm=av(ref.map(x=>x.r)),spm=av(ref.map(x=>x.sp)),dm=ref[ref.length>>1].d;
+    const lo=need,hi=need*top;
+    why.push(vm<lo?`💨 Viento flojo: ${vm.toFixed(0)} kn, tu equipo necesita ${lo.toFixed(0)}`:vm>hi?`💨 Mucho viento: ${vm.toFixed(0)} kn, arriba de tu rango (${hi.toFixed(0)})`:`💨 Viento justo para tu equipo: ${vm.toFixed(0)} kn (rango ${lo.toFixed(0)}–${hi.toFixed(0)})`);
+    why.push(dm>=50&&dm<=120?`🧭 Dirección ${rumbo(dm)}: side-shore, segura`:dm>140&&dm<330?`⚠️ Dirección ${rumbo(dm)}: offshore, peligrosa`:`🧭 Dirección ${rumbo(dm)}: aceptable`);
+    if(!lag&&ref[0].marea!=null){const m=av(ref.map(x=>x.marea)),tr=av(ref.map(x=>x.tend));
+      why.push(`🌊 Marea ${m>.8?"alta":m>.3?"media":"baja"} (${m>0?"+":""}${m.toFixed(1)} m) y ${tr<-.05?"bajando: más playa":tr>.05?"subiendo":"estable"}${m>.8?" — poca playa y shore break":""}`);
+      const pl=fs.reduce((a,b)=>b.marea>a.marea?b:a,fs[0]);if(pl.marea>.8)why.push(`↕️ Pleamar ${pl.h}h (${pl.marea.toFixed(1)} m): se evita`);}
+    if(lag)why.push("🏝️ Laguna: agua plana, sin marea ni olas");
+    why.push((rm-vm)/vm>.5?`🌬️ Racheado: ráfagas de ${rm.toFixed(0)} kn, tené la depower a mano`:`🌬️ Ráfagas ${rm.toFixed(0)} kn: parejo`);
+    const llm=av(ref.map(x=>x.ll));why.push(llm>.2?`🌧️ Puede llover (${llm.toFixed(1)} mm/h): mirá el radar`:"☀️ Sin lluvia");
+    why.push(spm<2.5?`✅ Confianza alta: los modelos coinciden (±${spm.toFixed(0)} kn)`:spm<5?`🟡 Confianza media: ±${spm.toFixed(0)} kn entre modelos`:`🔴 Confianza baja: modelos muy distintos (±${spm.toFixed(0)} kn)`);
+    const mods=Object.keys(ref[0].pm).map(n=>[n,av(ref.map(x=>x.pm[n]).filter(x=>x!=null))]).sort((a,b)=>b[1]-a[1]);
+    const mx=Math.max(...mods.map(x=>x[1]),hi);
+    cmp=`<h2>Qué dice cada modelo (${ref[0].h}–${ref[ref.length-1].h+1} h)</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
+      `<div class="sm">Barras con corrección costera ×${CORR}. Las webs muestran el modelo crudo (sin corrección): por eso marcan menos.</div><div class="links">`+WEBS.map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(x/CORR).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
+  }
+  $("why").innerHTML=why.length?`<div class="why"><b>${best?"Por qué te recomiendo este horario":"Por qué hoy no conviene"}</b><ul>${why.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
+  $("cmp").innerHTML=cmp;
   $("horas").innerHTML=fs.map(f=>`<div class="h"><b>${f.h}h</b>
    <div class="bar" style="width:${Math.max(18,f.sc*10)}%;background:${col(f.sc)}">${f.v.toFixed(0)} kn <span class="sm" style="color:#0008">&nbsp;r${f.r.toFixed(0)}</span></div>
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
