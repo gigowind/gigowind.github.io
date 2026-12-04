@@ -53,12 +53,12 @@ h2{font-size:18px;margin:18px 0 6px}
 <div class="leg">Consenso ponderado de 8 modelos: ECMWF (Windy), GFS (Windguru/Windfinder), ICON (Windguru), UKMO, Météo-France, GEM, JMA y CMA, vía Open-Meteo, con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
 <script>
 {
-const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25},lag:{lat:-3.648,lon:-38.772,corr:1.15}};let LAT,LON,CORR;
+const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1},lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92}};let LAT,LON,CORR;
 const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICON",1],gem_seamless:["GEM",.8],meteofrance_seamless:["MF",1],ukmo_seamless:["UKMO",1.2],jma_seamless:["JMA",.7],cma_grapes_global:["CMA",.7]};
 // Qué modelo usa cada web, para comparar
 const WEBS=[["Windguru","GFS · ICON","https://www.windguru.cz/68535",["GFS","ICON"]],["Windy","ECMWF","https://www.windy.com/-3.615/-38.730",["ECMWF"]],["Windfinder","GFS","https://www.windfinder.com/forecast/cumbuco",["GFS"]]];
 const $=id=>document.getElementById(id);
-let H=null,M=null,dia=0;
+let H=null,M=null,dia=0,CAL=null;
 try{for(const k of["peso","kite","lugar","modelo","lineas"]){const v=localStorage.getItem("k_"+k);if(v)$(k).value=v}}catch(e){}
 const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g/22.5)%16];
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
@@ -85,9 +85,10 @@ function calc(){
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13);if(h<6||h>17)return;
     let W=0,v=0,r=0,s=0,c=0,ll=0;const vs=[],pm={};
-    for(const[k,[n,w]]of Object.entries(MOD)){
+    for(let[k,[n,w]]of Object.entries(MOD)){
       const a=H["wind_speed_10m_"+k]?.[i];if(a==null)continue;
-      const aa=a*CORR,rr=(H["wind_gusts_10m_"+k]?.[i]??a)*CORR,dd=H["wind_direction_10m_"+k]?.[i]??90;
+      const cm=CAL?.modelos?.[n],fx=cm?cm.factor*SPOT[$("lugar").value].rel:CORR;if(cm)w=cm.peso;
+      const aa=a*fx,rr=(H["wind_gusts_10m_"+k]?.[i]??a)*fx,dd=H["wind_direction_10m_"+k]?.[i]??90;
       W+=w;v+=aa*w;r+=rr*w;ll+=(H["precipitation_"+k]?.[i]||0)*w;
       s+=Math.sin(dd*Math.PI/180)*w;c+=Math.cos(dd*Math.PI/180)*w;vs.push(aa);pm[n]=aa;
     }
@@ -136,10 +137,14 @@ function render(){
     const mods=Object.keys(ref[0].pm).map(n=>[n,av(ref.map(x=>x.pm[n]).filter(x=>x!=null))]).sort((a,b)=>b[1]-a[1]);
     const mx=Math.max(...mods.map(x=>x[1]),hi);
     cmp=`<h2>Qué dice cada modelo (${ref[0].h}–${ref[ref.length-1].h+1} h)</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
-      `<div class="sm">Barras con corrección costera ×${CORR}. Las webs muestran el modelo crudo (sin corrección): por eso marcan menos.</div><div class="links">`+WEBS.map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(x/CORR).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
+      `<div class="sm">Barras ya corregidas con la calibración. Las webs muestran el modelo crudo: por eso marcan menos.</div><div class="links">`+WEBS.map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(av(k.map(n=>mods.find(m=>m[0]==n)?.[1]/(CAL?.modelos?.[n]?.factor||CORR)).filter(Boolean))).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
   }
   $("hero").innerHTML+=vto;
   $("why").innerHTML=why.length?`<div class="why"><b>${best?"Por qué te recomiendo este horario":"Por qué hoy no conviene"}</b><ul>${why.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
+  if(CAL&&CAL.modelos){const ms=Object.entries(CAL.modelos).sort((a,b)=>a[1].mae_corr-b[1].mae_corr);
+    cmp+=`<h2>Calibración con viento real</h2><div class="sm">Comparado con la estación ${CAL.estacion} durante ${CAL.dias} días (pronóstico de 1 día antes vs lo medido, 8–17 h). Se actualiza todos los días. Más acertado arriba (error después de corregir).</div>`+
+    ms.map(([n,d],i)=>`<div class="h" style="grid-template-columns:70px 1fr 110px"><b>${i==0?"🏆 ":""}${n}</b><div class="bar" style="width:${Math.max(8,d.peso/Math.max(...ms.map(x=>x[1].peso))*100)}%;background:#118ab2;color:#fff">peso ${d.peso}</div><span class="sm">erra ±${d.mae_corr.toFixed(1)} kn<br>crudo da ${Math.abs(d.sesgo).toFixed(1)} ${d.sesgo<0?"de menos":"de más"}</span></div>`).join("")+
+    `<div class="sm">Cada modelo ya se corrige con su propio factor (ej. GFS ×${CAL.modelos.GFS?.factor??"-"}, ECMWF ×${CAL.modelos.ECMWF?.factor??"-"}). Actualizado ${CAL.actualizado}.</div>`}
   $("cmp").innerHTML=cmp;
   $("horas").innerHTML=fs.map(f=>`<div class="h"><b>${f.h}h</b>
    <div class="bar" style="width:${Math.max(18,f.sc*10)}%;background:${col(f.sc)}">${f.v.toFixed(0)} kn <span class="sm" style="color:#0008">&nbsp;r${f.r.toFixed(0)}</span></div>
@@ -150,6 +155,7 @@ async function load(){
   ({lat:LAT,lon:LON,corr:CORR}=SPOT[$("lugar").value]||SPOT.mar);H=null;M=null;$("upd").textContent="Cargando pronóstico…";
   const p=new URLSearchParams({latitude:LAT,longitude:LON,hourly:"wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation",models:Object.keys(MOD).join(","),wind_speed_unit:"kn",timezone:"America/Fortaleza",forecast_days:5});
   try{
+    try{CAL=await(await fetch("calib.json?"+Date.now())).json()}catch(e){CAL=null}
     H=(await(await fetch("https://api.open-meteo.com/v1/forecast?"+p)).json()).hourly;
     try{M=(await(await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,sea_level_height_msl&timezone=America/Fortaleza&forecast_days=5`)).json()).hourly}catch(e){}
     $("upd").textContent="Actualizado "+new Date().toLocaleString("es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
