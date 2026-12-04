@@ -90,7 +90,7 @@ $("perfil").addEventListener("change",e=>{const v=e.target.value;
 const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g/22.5)%16];
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
 function score(v,r,d,ll,sp,marea,need,lag,top){
-  let s;
+  let s;if(!lag&&marea!=null&&marea>.5)v-=1; // marea alta: cuenta como 1 kn menos
   if(v<need*.85)s=0;else if(v<need)s=1+(v-need*.85)/(need*.15)*2.5;
   else if(v<need*1.2)s=4.5+(v-need)/(need*.2)*5.5; // justo al arrancar, ideal ~20 % arriba
   else if(v<=need*top)s=10;else if(v<=need*(top+.35))s=10-(v-need*top)/(need*.35)*6;else s=2;
@@ -99,7 +99,6 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
   if(v>0&&(r-v)/v>.5)s-=1.5;
   if(ll>1)s-=1.5;else if(ll>.2)s-=.5;
   if(sp>5)s-=1;
-  if(!lag&&marea!=null&&marea>.8)s-=1.5;else if(!lag&&marea!=null&&marea>.5)s-=.5;
   return Math.max(0,Math.min(10,Math.round(s*10)/10));
 }
 function calc(){
@@ -226,14 +225,15 @@ function render(){
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
   // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
   const cat=s=>s>=8?4:s>=6?3:s>=4?2:s>=2?1:0,NOM=["No da","Flojo","Justo","Bueno","Ideal"];
-  let seg=[];for(const f of fs){const k=cat(f.sc),u=seg[seg.length-1];if(u&&u.k==k)u.c.push(f);else seg.push({k,c:[f]})}
+  const tk=f=>lag||f.marea==null?"":(f.marea>.5?"a":f.marea<-.3?"b":"m")+(f.tend<-.1?"-":f.tend>.1?"+":"=");
+  let seg=[];for(const f of fs){const k=cat(f.sc),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k&&u.t==t)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
-  for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
+  for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k&&seg[i].t==seg[i-1].t){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
   $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
       pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="bar" style="width:${Math.max(30,sc*10)}%;background:${col(sc)}">${(()=>{const ws=Math.max(...c.map(x=>score(x.v,x.r,x.d,x.ll,x.sp,null,need,lag,top)));const mareaMala=!lag&&ws-sc>=1.5;return`Viento ${NOM[cat(ws)].toLowerCase()}${mareaMala?" · 🌊 marea alta":""}`})()}${esBest?" ★":""}</div>
+      <div class="bar" style="width:${Math.max(30,sc*10)}%;background:${col(sc)}">${(()=>{const ws=Math.max(...c.map(x=>score(x.v,x.r,x.d,x.ll,x.sp,null,need,lag,top)));const mareaMala=!lag&&ws-sc>=1.5;const m=av(c.map(x=>x.marea??0)),tr=av(c.map(x=>x.tend||0));return`Viento ${NOM[cat(ws)].toLowerCase()}${lag||a.marea==null?"":" · marea "+(tr<-.1||tr>.1?(m>.5?"alta":m<-.3?"baja":"media")+(tr<-.1?" bajando":" subiendo"):m>.5?"alta (pleamar)":m<-.3?"baja (bajamar)":"media")}`})()}${esBest?" ★":""}</div>
       <div class="kn">${a.v.toFixed(0)}${Math.abs(z.v-a.v)>=1?"→"+z.v.toFixed(0):""}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
