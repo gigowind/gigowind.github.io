@@ -45,6 +45,8 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
  <label>Kite (m²)<input id="kite" type="number" inputmode="numeric" value="12"></label>
  <label>Kite<select id="modelo"><option value="orbit">North Orbit</option><option value="reach">North Reach</option><option value="pulse">North Pulse</option><option value="carve">North Carve</option><option value="evo">Duotone Evo</option><option value="rebel">Duotone Rebel</option><option value="neo">Duotone Neo</option><option value="dice">Duotone Dice</option><option value="juice">Duotone Juice (light wind)</option><option value="switchblade">Cabrinha Switchblade</option><option value="moto">Cabrinha Moto</option><option value="drifter">Cabrinha Drifter</option><option value="bandit">F-One Bandit</option><option value="breeze">F-One Breeze (light wind)</option><option value="xr">Core XR</option><option value="nexus">Core Nexus</option><option value="edge">Ozone Edge</option><option value="enduro">Ozone Enduro</option><option value="rpm">Slingshot RPM</option><option value="pivot">Naish Pivot</option><option value="e8xs">Eleveight XS</option><option value="e8rs">Eleveight RS</option><option value="e8fs">Eleveight FS</option><option value="e8ws">Eleveight WS</option><option value="e8os">Eleveight OS</option><option value="e8cs">Eleveight CS</option><option value="gen">Otro / genérico</option></select></label>
  <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="25"></label>
+ <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
+ <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
  <label>Lugar<select id="lugar"><option value="mar">Mar</option><option value="lag">Cauípe</option></select></label>
 </div></details>
 <div id="ahora"></div>
@@ -72,7 +74,7 @@ const WEBS=[["Windguru","GFS · ICON","https://www.windguru.cz/68535",["GFS","IC
 const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0,CAL=null;
 
-const CAMPOS=["peso","kite","modelo","lineas","lugar"];
+const CAMPOS=["peso","kite","modelo","lineas","lugar","kmin","kmax"];
 let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar"}},ACT="Martín";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
 const guardar=()=>{PERF[ACT]=Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]));try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
@@ -100,11 +102,14 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
 function calc(){
   const peso=+$("peso").value||80,kite=+$("kite").value||12,lag=$("lugar").value=="lag";
   guardar();
-  $("resumen").innerHTML=`👤 <b>${ACT.replace(/</g,"")}</b> · ${peso} kg · ${$("modelo").selectedOptions[0]?.text||""} ${kite} m² · líneas ${$("lineas").value} m · ${$("lugar").selectedOptions[0]?.text||""}`;
+  $("resumen").innerHTML=`👤 <b>${ACT.replace(/</g,"")}</b> · ${peso} kg · ${$("modelo").selectedOptions[0]?.text||""} ${kite} m² · líneas ${$("lineas").value} m${$("kmin").value||$("kmax").value?` · rango ${$("kmin").value||"auto"}–${$("kmax").value||"auto"} kn`:""} · ${$("lugar").selectedOptions[0]?.text||""}`;
   const km=KITES[$("modelo").value]||KITES.gen,lin=+$("lineas").value||24;
 
   // Orbit: alto aspecto, buen bajo viento y mucho rango arriba (depower). Líneas cortas = menos potencia abajo.
-  const need=peso*2.2/kite*km[0]*Math.pow(24/lin,.25),top=km[1];
+  let need=peso*2.2/kite*km[0]*Math.pow(24/lin,.25),top=km[1];
+  // Rango personal: si el usuario cargó con cuánto arranca / anda sobrado, manda eso
+  const kmin=+$("kmin").value,kmax=+$("kmax").value;
+  if(kmin>0)need=kmin;if(kmax>need)top=kmax/need;else if(kmin>0)top=km[1];
   const out=[];
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13);if(h<6||h>17)return;
@@ -284,7 +289,7 @@ const fechaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"
 setInterval(()=>H&&render(),300000);setInterval(load,1800000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dia=+b.dataset.i;render()}});
-for(const k of["peso","kite","modelo","lineas"])$(k).addEventListener("input",()=>H&&render());
+for(const k of["peso","kite","modelo","lineas","kmin","kmax"])$(k).addEventListener("input",()=>H&&render());
 $("lugar").addEventListener("change",load);
 load();
 }
