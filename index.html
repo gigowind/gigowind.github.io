@@ -75,7 +75,7 @@ const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0,CAL=null;
 
 const CAMPOS=["peso","kite","modelo","lineas","lugar","kmin","kmax"];
-let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar"}},ACT="Martín";
+let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar",kmin:13}},ACT="Martín";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
 const guardar=()=>{PERF[ACT]=Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]));try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
 const pintarPerfiles=()=>{$("perfil").innerHTML=Object.keys(PERF).map(n=>`<option ${n==ACT?"selected":""}>${n.replace(/</g,"")}</option>`).join("")+`<option value="__nuevo">＋ Nuevo usuario…</option>`+(Object.keys(PERF).length>1?`<option value="__borrar">✕ Borrar ${ACT.replace(/</g,"")}</option>`:"");for(const k of CAMPOS)if(PERF[ACT]?.[k]!=null)$(k).value=PERF[ACT][k]};
@@ -89,7 +89,8 @@ const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
 function score(v,r,d,ll,sp,marea,need,lag,top){
   let s;
-  if(v<need*.8)s=0;else if(v<need)s=3+(v-need*.8)/(need*.2)*4;
+  if(v<need*.85)s=0;else if(v<need)s=1+(v-need*.85)/(need*.15)*2.5;
+  else if(v<need*1.2)s=4.5+(v-need)/(need*.2)*5.5; // justo al arrancar, ideal ~20 % arriba
   else if(v<=need*top)s=10;else if(v<=need*(top+.35))s=10-(v-need*top)/(need*.35)*6;else s=2;
   let f=(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?.5:.1;
   s*=f;
@@ -205,7 +206,7 @@ function render(){
   {const hoyD=fechaLocal(ahora),hh=ahora.getHours()+ahora.getMinutes()/60,arr=out.filter(x=>x.t.startsWith(hoyD));
    const n=arr.reduce((a,b)=>Math.abs(b.h-hh)<Math.abs(a.h-hh)?b:a,arr[0]);
    if(n&&hh>=5.5&&hh<=18){const mt=n.marea!=null&&!lag?`<div><span>Marea ahora</span><b>${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
-     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b>${n.v<need?"Falta":n.v>need*top?"Mucho":n.sc>=6?"Da":"Esperá"}</b>${n.v<need?"necesitás "+need.toFixed(0)+" kn":n.v>need*top?"bajá de kite":n.sc>=6?"salí 🪁":(n.marea>.5&&!lag?"viento sí, marea alta":"viento sí, nota "+n.sc)+(best&&!best.enCurso?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
+     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b>${n.v<need?"Falta":n.v>need*top?"Mucho":n.sc>=6?"Da":"Esperá"}</b>${n.v<need?"necesitás "+need.toFixed(0)+" kn":n.v>need*top?"bajá de kite":n.sc>=6?"salí 🪁":(n.marea>.5&&!lag?"viento sí, marea alta":"viento sí, nota "+n.sc)+(esHoy&&best&&!best.enCurso?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
    else $("ahora").innerHTML=""}
   if(lag)$("mareas").innerHTML=`<div class="mar sm">🏝️ Laguna: sin marea</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
