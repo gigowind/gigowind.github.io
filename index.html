@@ -25,6 +25,7 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 h2{font-size:18px;margin:18px 0 6px}
 .why{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}.why ul{margin:6px 0 0;padding-left:4px;list-style:none}.why li{padding:4px 0;font-size:15px}
 .ley{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.ley span{color:#000;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px}
+.vto{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:-2px 0 10px}.vto div{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--mut)}.vto span{display:block;font-size:12px}.vto b{display:block;font-size:20px;color:var(--ink)}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
 </style></head><body>
 <h1>🪁 Kite Cumbuco</h1>
@@ -110,6 +111,8 @@ function render(){
     if(f&&f.sc>=6){cur.push(f);continue}
     if(cur.length){const val=cur.reduce((a,b)=>a+b.sc,0);if(!best||val>best.val)best={val,c:cur}}cur=[];
   }
+  const ok=fs.filter(x=>x.v>=need&&x.v<=need*(top+.2)),ent=ok[0],sal=ok[ok.length-1];
+  const vto=ok.length?`<div class="vto"><div><span>Entra el viento</span><b>${ent.h}:00</b>${ent.v.toFixed(0)} kn</div><div><span>Mejor</span><b>${best?best.c[0].h+":00–"+(best.c[best.c.length-1].h+1)+":00":"—"}</b>${best?"nota "+Math.max(...best.c.map(x=>x.sc)):"no hay"}</div><div><span>Baja el viento</span><b>${sal.h+1}:00</b>${sal.h>=17?"sigue al anochecer":"cae a "+(fs.find(x=>x.h==sal.h+1)?.v??0).toFixed(0)+" kn"}</div></div>`:`<div class="vto"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
     $("hero").innerHTML=`<div class="hero">Mejor momento<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
   }else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
@@ -135,6 +138,7 @@ function render(){
     cmp=`<h2>Qué dice cada modelo (${ref[0].h}–${ref[ref.length-1].h+1} h)</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
       `<div class="sm">Barras con corrección costera ×${CORR}. Las webs muestran el modelo crudo (sin corrección): por eso marcan menos.</div><div class="links">`+WEBS.map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(x/CORR).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
   }
+  $("hero").innerHTML+=vto;
   $("why").innerHTML=why.length?`<div class="why"><b>${best?"Por qué te recomiendo este horario":"Por qué hoy no conviene"}</b><ul>${why.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
   $("cmp").innerHTML=cmp;
   $("horas").innerHTML=fs.map(f=>`<div class="h"><b>${f.h}h</b>
