@@ -36,10 +36,10 @@ h2{font-size:18px;margin:18px 0 6px}
 </style></head><body>
 <h1>🪁 Kite Cumbuco</h1>
 <div class="mut" id="upd">Cargando pronóstico…</div>
-<div class="cfg">
+<div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label>
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
  <label>Kite (m²)<input id="kite" type="number" inputmode="numeric" value="12"></label>
- <label>Kite<select id="modelo"><option value="orbit">Orbit</option><option value="gen">Otro</option></select></label>
+ <label>Kite<select id="modelo"><option value="orbit">North Orbit</option><option value="reach">North Reach</option><option value="pulse">North Pulse</option><option value="carve">North Carve</option><option value="evo">Duotone Evo</option><option value="rebel">Duotone Rebel</option><option value="neo">Duotone Neo</option><option value="dice">Duotone Dice</option><option value="juice">Duotone Juice (light wind)</option><option value="switchblade">Cabrinha Switchblade</option><option value="moto">Cabrinha Moto</option><option value="drifter">Cabrinha Drifter</option><option value="bandit">F-One Bandit</option><option value="breeze">F-One Breeze (light wind)</option><option value="xr">Core XR</option><option value="nexus">Core Nexus</option><option value="edge">Ozone Edge</option><option value="enduro">Ozone Enduro</option><option value="rpm">Slingshot RPM</option><option value="pivot">Naish Pivot</option><option value="gen">Otro / genérico</option></select></label>
  <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="22"></label>
  <label>Lugar<select id="lugar"><option value="mar">Mar</option><option value="lag">Cauípe</option></select></label>
 </div>
@@ -68,7 +68,18 @@ const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICO
 const WEBS=[["Windguru","GFS · ICON","https://www.windguru.cz/68535",["GFS","ICON"]],["Windy","ECMWF","https://www.windy.com/-3.615/-38.730",["ECMWF"]],["Windfinder","GFS","https://www.windfinder.com/forecast/cumbuco",["GFS"]]];
 const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0,CAL=null;
-try{for(const k of["peso","kite","lugar","modelo","lineas"]){const v=localStorage.getItem("k_"+k);if(v)$(k).value=v}}catch(e){}
+
+const CAMPOS=["peso","kite","modelo","lineas","lugar"];
+let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:22,lugar:"mar"}},ACT="Martín";
+try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
+const guardar=()=>{PERF[ACT]=Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]));try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
+const pintarPerfiles=()=>{$("perfil").innerHTML=Object.keys(PERF).map(n=>`<option ${n==ACT?"selected":""}>${n.replace(/</g,"")}</option>`).join("")+`<option value="__nuevo">＋ Nuevo usuario…</option>`+(Object.keys(PERF).length>1?`<option value="__borrar">✕ Borrar ${ACT.replace(/</g,"")}</option>`:"");for(const k of CAMPOS)if(PERF[ACT]?.[k]!=null)$(k).value=PERF[ACT][k]};
+pintarPerfiles();
+$("perfil").addEventListener("change",e=>{const v=e.target.value;
+  if(v=="__nuevo"){const n=(prompt("Nombre del nuevo usuario:")||"").trim().slice(0,20);if(n){PERF[n]={...PERF[ACT]};ACT=n}}
+  else if(v=="__borrar"){delete PERF[ACT];ACT=Object.keys(PERF)[0]}
+  else ACT=v;
+  pintarPerfiles();guardar();load()});
 const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g/22.5)%16];
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
 function score(v,r,d,ll,sp,marea,need,lag,top){
@@ -85,11 +96,11 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
 }
 function calc(){
   const peso=+$("peso").value||80,kite=+$("kite").value||12,lag=$("lugar").value=="lag";
-  try{localStorage.setItem("k_peso",peso);localStorage.setItem("k_kite",kite);localStorage.setItem("k_lugar",$("lugar").value)}catch(e){}
-  const orb=$("modelo").value=="orbit",lin=+$("lineas").value||24;
-  try{localStorage.setItem("k_modelo",$("modelo").value);localStorage.setItem("k_lineas",lin)}catch(e){}
+  guardar();
+  const km=KITES[$("modelo").value]||KITES.gen,lin=+$("lineas").value||24;
+
   // Orbit: alto aspecto, buen bajo viento y mucho rango arriba (depower). Líneas cortas = menos potencia abajo.
-  const need=peso*2.2/kite*(orb?.95:1)*Math.pow(24/lin,.25),top=orb?1.65:1.45;
+  const need=peso*2.2/kite*km[0]*Math.pow(24/lin,.25),top=km[1];
   const out=[];
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13);if(h<6||h>17)return;
@@ -220,6 +231,7 @@ async function load(){
     render();
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
+const KITES={orbit:[.95,1.65],reach:[1,1.55],pulse:[1.05,1.5],carve:[1.02,1.5],evo:[.97,1.6],rebel:[.95,1.65],neo:[1.05,1.5],dice:[1.02,1.55],juice:[.85,1.4],switchblade:[.95,1.6],moto:[1,1.55],drifter:[1.05,1.5],bandit:[1,1.55],breeze:[.88,1.4],xr:[.95,1.65],nexus:[1,1.55],edge:[.93,1.6],enduro:[1,1.55],rpm:[1.02,1.55],pivot:[1,1.55],gen:[1,1.45]}; // [factor de viento necesario, techo del rango]
 const SES=1; // sesión mínima: 1 hora
 const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")},fin=c=>fmt(c[c.length-1].h+1/6);
 const fechaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
