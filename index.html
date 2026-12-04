@@ -75,9 +75,11 @@ const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0,CAL=null;
 
 const CAMPOS=["peso","kite","modelo","lineas","lugar","kmin","kmax"];
-let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar",kmin:13}},ACT="Martín";
+let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar",kmin:13,v2:1}},ACT="Martín";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
-const guardar=()=>{PERF[ACT]=Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]));try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
+// Ajuste de Martín (04/12): arranca con 13 kn y líneas de 25 m, aunque tenga datos viejos guardados
+if(PERF["Martín"]&&!PERF["Martín"].v2){Object.assign(PERF["Martín"],{kmin:13,lineas:25,v2:1});try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}}
+const guardar=()=>{PERF[ACT]={...PERF[ACT],...Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]))};try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
 const pintarPerfiles=()=>{$("perfil").innerHTML=Object.keys(PERF).map(n=>`<option ${n==ACT?"selected":""}>${n.replace(/</g,"")}</option>`).join("")+`<option value="__nuevo">＋ Nuevo usuario…</option>`+(Object.keys(PERF).length>1?`<option value="__borrar">✕ Borrar ${ACT.replace(/</g,"")}</option>`:"");for(const k of CAMPOS)if(PERF[ACT]?.[k]!=null)$(k).value=PERF[ACT][k]};
 pintarPerfiles();
 $("perfil").addEventListener("change",e=>{const v=e.target.value;
