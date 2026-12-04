@@ -27,6 +27,8 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 <div class="cfg">
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
  <label>Kite (m²)<input id="kite" type="number" inputmode="numeric" value="12"></label>
+ <label>Kite<select id="modelo"><option value="orbit">North Orbit</option><option value="gen">Otro</option></select></label>
+ <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="22"></label>
  <label>Lugar<select id="lugar"><option value="mar">Cumbuco (mar)</option><option value="lag">Laguna Cauípe</option></select></label>
 </div>
 <div class="tabs" id="tabs"></div>
@@ -39,13 +41,13 @@ const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25},lag:{lat:-3.648,lon:-38.772,co
 const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICON",1],gem_seamless:["GEM",.8],meteofrance_seamless:["MF",1],ukmo_seamless:["UKMO",1.2]};
 const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0;
-try{for(const k of["peso","kite","lugar"]){const v=localStorage.getItem("k_"+k);if(v)$(k).value=v}}catch(e){}
+try{for(const k of["peso","kite","lugar","modelo","lineas"]){const v=localStorage.getItem("k_"+k);if(v)$(k).value=v}}catch(e){}
 const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g/22.5)%16];
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
-function score(v,r,d,ll,sp,marea,need,lag){
+function score(v,r,d,ll,sp,marea,need,lag,top){
   let s;
   if(v<need*.8)s=0;else if(v<need)s=3+(v-need*.8)/(need*.2)*4;
-  else if(v<=need*1.45)s=10;else if(v<=need*1.8)s=10-(v-need*1.45)/(need*.35)*6;else s=2;
+  else if(v<=need*top)s=10;else if(v<=need*(top+.35))s=10-(v-need*top)/(need*.35)*6;else s=2;
   let f=(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?.5:.1;
   s*=f;
   if(v>0&&(r-v)/v>.5)s-=1.5;
@@ -57,7 +59,10 @@ function score(v,r,d,ll,sp,marea,need,lag){
 function calc(){
   const peso=+$("peso").value||80,kite=+$("kite").value||12,lag=$("lugar").value=="lag";
   try{localStorage.setItem("k_peso",peso);localStorage.setItem("k_kite",kite);localStorage.setItem("k_lugar",$("lugar").value)}catch(e){}
-  const need=peso*2.2/kite;
+  const orb=$("modelo").value=="orbit",lin=+$("lineas").value||24;
+  try{localStorage.setItem("k_modelo",$("modelo").value);localStorage.setItem("k_lineas",lin)}catch(e){}
+  // Orbit: alto aspecto, buen bajo viento y mucho rango arriba (depower). Líneas cortas = menos potencia abajo.
+  const need=peso*2.2/kite*(orb?.95:1)*Math.pow(24/lin,.25),top=orb?1.65:1.45;
   const out=[];
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13);if(h<6||h>17)return;
@@ -72,12 +77,12 @@ function calc(){
     const d=(Math.atan2(s,c)*180/Math.PI+360)%360;
     const mu=vs.reduce((a,b)=>a+b,0)/vs.length,sp=Math.sqrt(vs.reduce((a,b)=>a+(b-mu)**2,0)/vs.length);
     const j=M?M.time.indexOf(t):-1,marea=j>=0?M.sea_level_height_msl[j]:null,ola=j>=0?M.wave_height[j]:null;
-    out.push({t,h,v,r,d,ll,sp,marea,ola,sc:score(v,r,d,ll,sp,marea,need,lag)});
+    out.push({t,h,v,r,d,ll,sp,marea,ola,sc:score(v,r,d,ll,sp,marea,need,lag,top)});
   });
-  return{out,need};
+  return{out,need,top};
 }
 function render(){
-  const{out,need}=calc();
+  const{out,need,top}=calc();
   const dias=[...new Set(out.map(x=>x.t.slice(0,10)))];
   const nd=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
   $("tabs").innerHTML=dias.map((d,i)=>{const dt=new Date(d+"T12:00");return`<button class="${i==dia?"on":""}" data-i="${i}">${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]} ${d.slice(8)}/${d.slice(5,7)}</button>`}).join("");
@@ -88,7 +93,7 @@ function render(){
     if(cur.length){const val=cur.reduce((a,b)=>a+b.sc,0);if(!best||val>best.val)best={val,c:cur}}cur=[];
   }
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
-    $("hero").innerHTML=`<div class="hero">Mejor momento<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
+    $("hero").innerHTML=`<div class="hero">Mejor momento<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
   }else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
     $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${top.h}h`:""}</div>`}
   $("horas").innerHTML=fs.map(f=>`<div class="h"><b>${f.h}h</b>
@@ -107,7 +112,7 @@ async function load(){
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dia=+b.dataset.i;render()}});
-for(const k of["peso","kite"])$(k).addEventListener("input",()=>H&&render());
+for(const k of["peso","kite","modelo","lineas"])$(k).addEventListener("input",()=>H&&render());
 $("lugar").addEventListener("change",load);
 load();
 }
