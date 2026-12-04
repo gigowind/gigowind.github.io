@@ -39,7 +39,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 .seg .lbl{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:5px}.seg .nota{height:8px;border-radius:4px;background:#ffffff14;margin-bottom:6px;overflow:hidden}.seg .nota i{display:block;height:100%;border-radius:4px}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
 </style></head><body>
-<h1>🪁 APP GigoWind</h1>
+<h1>🪁 APP GigoWind <span id="spotT" style="font-size:16px;font-weight:600;color:var(--acc)"></span></h1>
 <div class="mut" id="upd">Cargando pronóstico…</div>
 <details class="perf"><summary id="resumen">Usuario y equipo</summary><div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label>
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
@@ -48,7 +48,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
  <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="25"></label>
  <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
  <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
- <label>Lugar<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="premia">Premià (ES)</option></select></label>
+ <label>Lugar<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="premia">Premià de Mar (ES)</option></select></label>
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
@@ -246,7 +246,7 @@ function render(){
       <div class="kn">${a.v.toFixed(0)}${Math.abs(z.v-a.v)>=1?"→"+z.v.toFixed(0):""}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
-  SP=SPOT[$("lugar").value]||SPOT.mar;({lat:LAT,lon:LON,corr:CORR}=SP);
+  SP=SPOT[$("lugar").value]||SPOT.mar;$("spotT").textContent="· Spot: "+($("lugar").selectedOptions[0]?.text||SP.nombre);({lat:LAT,lon:LON,corr:CORR}=SP);
   document.querySelectorAll("iframe.map").forEach(f=>{const u=new URL(f.src);for(const k of["lat","detailLat"])u.searchParams.set(k,LAT);for(const k of["lon","detailLon"])u.searchParams.set(k,LON);if(f.src!=u.href)f.src=u.href});H=null;M=null;$("upd").textContent="Cargando pronóstico…";
   const p=new URLSearchParams({latitude:LAT,longitude:LON,hourly:"wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation",models:Object.keys(MOD).join(","),wind_speed_unit:"kn",timezone:SP.tz,daily:"sunrise,sunset",forecast_days:5});
   try{
@@ -255,7 +255,7 @@ async function load(){
      const dl=R.daily||{},ks=Object.keys(dl),sr=dl[ks.find(k=>k.startsWith("sunrise"))]||[],ss=dl[ks.find(k=>k.startsWith("sunset"))]||[];
      (dl.time||[]).forEach((d,i)=>{const hm=s=>+s.slice(11,13)+s.slice(14,16)/60;if(sr[i]&&ss[i])SOL[d]=[hm(sr[i]),hm(ss[i])]})}
     try{M=(await(await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,sea_level_height_msl&timezone=${encodeURIComponent(SP.tz)}&forecast_days=5`)).json()).hourly;if(!SP.marea)M=null}catch(e){}
-    $("upd").textContent="📍 "+SP.nombre+" · actualizado "+new Date().toLocaleString("es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+    $("upd").textContent="Actualizado "+new Date().toLocaleString("es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
     render();
   }catch(e){console.error(e);$("upd").textContent="No se pudo bajar el pronóstico ("+e.message+")."}
 }
