@@ -59,7 +59,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 <details class="hxh"><summary>Viento hora por hora</summary><div id="hxh"></div></details>
 <div id="cmp"></div>
 <div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
-<h2>Mareas · próximos días</h2><div class="mar"><div class="tfig" id="tf2" style="height:210px"></div><div id="tmareas"></div><div class="sm">Franja clara = horas de luz (se marcan solo las mareas de día) · línea amarilla = ahora · ▲ pleamar ▼ bajamar. En el mar conviene marea baja o bajando.</div></div>
+<h2>Viento · próximos días</h2><div class="mar"><div class="tfig" id="wf" style="height:200px"></div><div id="wtab"></div><div class="sm">Curva = viento corregido (6–18 h) · franja verde = tu rango · ★ = mejor momento del día.</div></div>
 <h2>Viento ahora (mapa)</h2>
 <iframe class="map" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=9&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
 <div class="leg">Consenso ponderado de 8 modelos: ECMWF (Windy), GFS (Windguru/Windfinder), ICON (Windguru), UKMO, Météo-France, GEM, JMA y CMA, vía Open-Meteo, con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
@@ -208,10 +208,11 @@ function render(){
   if(M){const ev=[];for(let i=1;i<M.time.length-1;i++){const a=M.sea_level_height_msl[i-1],b=M.sea_level_height_msl[i],c2=M.sea_level_height_msl[i+1];if(a==null||b==null||c2==null)continue;
       if((b>=a&&b>c2)||(b<=a&&b<c2)){const den=a-2*b+c2,off=den?(a-c2)/(2*den):0;ev.push({t:Date.parse(M.time[i])+off*36e5,h:+M.time[i].slice(11,13)+off,v:b-(a-c2)*off/4,alta:b>=a})}}
     TIDE={pts:M.time.map((t,i)=>[Date.parse(t),M.sea_level_height_msl[i]]).filter(p=>p[1]!=null),ev,dia:dias[dia]};
-    const ds=[...new Set(ev.map(e=>fechaLocal(new Date(e.t))))],hoyS=fechaLocal(new Date()),f=x=>`<b>${fmt(new Date(x.t).getHours()+new Date(x.t).getMinutes()/60)}</b> <span class="sm">${x.v>0?"+":""}${x.v.toFixed(1)}</span>`;
-    $("tmareas").innerHTML=`<table class="tm"><tr><th>Día</th><th>Pleamar ▲</th><th>Bajamar ▼</th></tr>`+ds.map(d=>{const e=ev.filter(x=>fechaLocal(new Date(x.t))==d),dt=new Date(d+"T12:00");
-      return`<tr${d==hoyS?" class=hoy":""}><td><b>${d==hoyS?"Hoy":nd[dt.getDay()]+" "+d.slice(8)}</b></td><td>${e.filter(x=>x.alta).map(f).join("<br>")}</td><td>${e.filter(x=>!x.alta).map(f).join("<br>")}</td></tr>`}).join("")+`</table>`;
-    dibujarMareas()}  $("hxh").innerHTML=fs.filter(x=>Math.abs(x.h-Math.round(x.h))<.01).map(f=>`<div class="h" style="${esHoy&&f.h+1<=hHoy?"opacity:.35":""}"><b>${fmt(f.h)}</b>
+    dibujarMareas()}  {const bs=dias.map(d=>ventana(out.filter(x=>x.t.startsWith(d))));WD={dias,out,need,top,best:bs};
+   $("wtab").innerHTML=`<table class="tm"><tr><th>Día</th><th>Mejor momento</th><th>Viento</th></tr>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),dt=new Date(d+"T12:00");
+     return`<tr${i==dia?" class=hoy":""}><td><b>${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]+" "+d.slice(8)}</b></td><td>${b?`<b>${fmt(b.c[0].h)}–${fin(b.c)}</b> <span class="sm">nota ${Math.max(...b.c.map(q=>q.sc))}</span>`:`<span class="sm">no hay</span>`}</td><td><b style="font-size:18px">${mxv.v.toFixed(0)}</b> kn <span class="sm">máx ${fmt(mxv.h)} · ${rumbo(mxv.d)}</span></td></tr>`}).join("")+`</table>`;
+   vientoDias()}
+  $("hxh").innerHTML=fs.filter(x=>Math.abs(x.h-Math.round(x.h))<.01).map(f=>`<div class="h" style="${esHoy&&f.h+1<=hHoy?"opacity:.35":""}"><b>${fmt(f.h)}</b>
    <div class="bar" style="width:${Math.max(30,f.sc*10)}%;background:${col(f.sc)};font-size:18px">${f.v.toFixed(0)} kn <span class="sm" style="color:#0009">&nbsp;r${f.r.toFixed(0)}</span></div>
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
@@ -239,7 +240,17 @@ async function load(){
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
 const KITES={e8xs:[.94,1.65],e8rs:[1,1.55],e8fs:[1.02,1.5],e8ws:[1.05,1.5],e8os:[1.04,1.5],e8cs:[1,1.5],orbit:[.95,1.65],reach:[1,1.55],pulse:[1.05,1.5],carve:[1.02,1.5],evo:[.97,1.6],rebel:[.95,1.65],neo:[1.05,1.5],dice:[1.02,1.55],juice:[.85,1.4],switchblade:[.95,1.6],moto:[1,1.55],drifter:[1.05,1.5],bandit:[1,1.55],breeze:[.88,1.4],xr:[.95,1.65],nexus:[1,1.55],edge:[.93,1.6],enduro:[1,1.55],rpm:[1.02,1.55],pivot:[1,1.55],gen:[1,1.45]}; // [factor de viento necesario, techo del rango]
-let TIDE=null;
+let TIDE=null,WD=null;
+function vientoDias(){const el=document.getElementById("wf");if(!el||!WD)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const{dias,out,need,top,best}=WD,n=dias.length,cw=W/n,mx=Math.max(need+3,...out.map(x=>x.v))+3,mn=Math.max(0,Math.min(need-3,...out.map(x=>x.v))-1),y=v=>14+(mx-v)/(mx-mn)*(H-38);
+  let s=`<svg width="${W}" height="${H}">`;
+  s+=`<rect x="0" y="${Math.max(6,y(need*top))}" width="${W}" height="${y(need)-Math.max(6,y(need*top))}" fill="#06d6a022"/><text x="4" y="${y(need)+12}" fill="#06d6a0" font-size="11">${need.toFixed(0)} kn</text>`;
+  dias.forEach((d,i)=>{const fs=out.filter(x=>x.t.startsWith(d)),x=h=>i*cw+4+(h-6)/12*(cw-8),dt=new Date(d+"T12:00");
+    if(i)s+=`<line x1="${i*cw}" x2="${i*cw}" y1="6" y2="${H-20}" stroke="#ffffff1a"/>`;
+    for(let k=1;k<fs.length;k++){const a=fs[k-1],b=fs[k];s+=`<line x1="${x(a.h)}" y1="${y(a.v)}" x2="${x(b.h)}" y2="${y(b.v)}" stroke="${col(b.sc)}" stroke-width="3" stroke-linecap="round"/>`}
+    const b=best[i];if(b){s+=`<text x="${x((b.c[0].h+b.c[b.c.length-1].h)/2)}" y="${y(Math.max(...b.c.map(q=>q.v)))-6}" fill="#ffd166" font-size="13" text-anchor="middle">★</text>`}
+    s+=`<text x="${i*cw+cw/2}" y="${H-5}" fill="#8fb8c9" font-size="12" text-anchor="middle">${i==0?"Hoy":["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][dt.getDay()]+" "+d.slice(8)}</text>`});
+  el.innerHTML=s+"</svg>"}
 function curva(el,t0,t1,conDias){
   if(!el||!TIDE)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const P=TIDE.pts.filter(p=>p[0]>=t0-36e5&&p[0]<=t1+36e5);if(P.length<2){el.innerHTML="";return}
@@ -264,8 +275,7 @@ function curva(el,t0,t1,conDias){
   el.innerHTML=s+"</svg>";
 }
 function dibujarMareas(){if(!TIDE)return;const d0=new Date(TIDE.dia+"T05:00");
-  curva(document.getElementById("tf1"),+d0,+d0+15.5*36e5,false);
-  const a=new Date();a.setHours(0,0,0,0);curva(document.getElementById("tf2"),+a,TIDE.pts[TIDE.pts.length-1][0],true)}
+  curva(document.getElementById("tf1"),+d0,+d0+15.5*36e5,false);vientoDias()}
 new ResizeObserver(()=>dibujarMareas()).observe(document.body);
 const SES=1; // sesión mínima: 1 hora
 const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")},fin=c=>fmt(c[c.length-1].h+1/6);
