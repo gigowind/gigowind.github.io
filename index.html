@@ -122,7 +122,7 @@ function render(){
   const fs=out.filter(x=>x.t.startsWith(dias[dia]));
   const ahora=new Date(),hHoy=ahora.getHours()+ahora.getMinutes()/60-1/6,esHoy=dias[dia]==fechaLocal(ahora);
   const ventana=arr=>{let b=null,cur=[];for(const f of[...arr,null]){if(f&&f.sc>=6){cur.push(f);continue}
-    if(cur.length){const val=cur.reduce((a,x)=>a+x.sc,0);if(!b||val>b.val)b={val,c:cur}}cur=[]}return b};
+    if(cur.length>=SES*6){const val=cur.reduce((a,x)=>a+x.sc,0);if(!b||val>b.val)b={val,c:cur}}cur=[]}return b};
   // Hoy: solo cuenta lo que todavía no pasó (la hora en curso vale si queda tiempo)
   const fsVig=esHoy?fs.filter(x=>x.h>=hHoy):fs;
   let best=ventana(fsVig),prox="";
@@ -137,12 +137,12 @@ function render(){
     const vig=esHoy?fs.filter(x=>x.h>=hHoy):fs,pico=vig.reduce((a,b)=>b.v>a.v?b:a,vig[0]);
     const baja=vig.find(x=>x.h>pico.h&&x.v<pico.v-1);
     const finH=sal.h+1/6,despues=fs.find(x=>x.h>sal.h+.01);
-    const ultima=Math.max(ent.h,finH-.75);
+    const ultima=Math.max(ent.h,finH-SES);
     vto=`<div class="tl">
       <div><span>Entra el viento</span><b>${fmt(ent.h)}</b>${ent.v.toFixed(0)} kn</div>
       <div><span>Pico</span><b>${fmt(pico.h)}</b>${pico.v.toFixed(0)} kn</div>
       <div><span>Empieza a bajar</span><b>${baja?fmt(baja.h):"—"}</b>${baja?(baja.v>=need?`${pico.v.toFixed(0)}→${baja.v.toFixed(0)} kn, todavía alcanza`:`${baja.v.toFixed(0)} kn, ya no alcanza`):"se sostiene"}</div>
-      <div class="warn"><span>Entrá antes de</span><b>${fmt(despues?ultima:17.5-.75)}</b>${despues?"así navegás 45 min hasta las "+fmt(finH):"45 min antes de que oscurezca"}</div>
+      <div class="warn"><span>Entrá antes de</span><b>${fmt(despues?ultima:17.5-SES)}</b>${despues?"así navegás 1 h hasta las "+fmt(finH):"1 h antes de que oscurezca"}</div>
       <div class="warn"><span>Salí del agua</span><b>${despues?fmt(finH):"17:30"}</b>${despues?"cae a "+despues.v.toFixed(0)+" kn":"se va la luz"}</div></div>`;
   }else vto=`<div class="tl"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
@@ -204,6 +204,7 @@ async function load(){
     render();
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
+const SES=1; // sesión mínima: 1 hora
 const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")},fin=c=>fmt(c[c.length-1].h+1/6);
 const fechaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 // Se actualiza sola: re-dibuja cada 5 min (pasa la hora) y baja datos nuevos cada 30 min o al volver a abrirla
