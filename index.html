@@ -20,6 +20,9 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 .h{display:grid;grid-template-columns:44px 1fr 74px 60px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #0f4a63}
 .bar{height:26px;border-radius:7px;display:flex;align-items:center;padding-left:8px;font-weight:700;color:#000;font-size:14px;white-space:nowrap}
 .arr{display:inline-block;font-weight:900}.sm{font-size:12px;color:var(--mut)}
+.links{display:flex;gap:8px;margin:14px 0 8px}.links a{flex:1;text-align:center;background:var(--card);color:var(--ink);text-decoration:none;border-radius:12px;padding:12px 6px;font-weight:600;font-size:14px}
+.map{width:100%;height:420px;border:0;border-radius:14px;background:var(--card);margin-bottom:8px}
+h2{font-size:18px;margin:18px 0 6px}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
 </style></head><body>
 <h1>🪁 Kite Cumbuco</h1>
@@ -34,6 +37,11 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 <div class="tabs" id="tabs"></div>
 <div id="hero"></div>
 <div id="horas"></div>
+<div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
+<h2>Radar de lluvia (en vivo)</h2>
+<iframe class="map" loading="lazy" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=8&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
+<h2>Viento ahora (mapa)</h2>
+<iframe class="map" loading="lazy" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=9&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
 <div class="leg">Consenso ponderado de ECMWF, GFS, ICON, GEM, Météo-France y UKMO (Open-Meteo), con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
 <script>
 {
