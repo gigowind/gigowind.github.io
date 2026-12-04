@@ -209,7 +209,7 @@ function render(){
       if((b>=a&&b>c2)||(b<=a&&b<c2)){const den=a-2*b+c2,off=den?(a-c2)/(2*den):0;ev.push({t:Date.parse(M.time[i])+off*36e5,h:+M.time[i].slice(11,13)+off,v:b-(a-c2)*off/4,alta:b>=a})}}
     TIDE={pts:M.time.map((t,i)=>[Date.parse(t),M.sea_level_height_msl[i]]).filter(p=>p[1]!=null),ev,dia:dias[dia]};
     dibujarMareas()}  {const bs=dias.map(d=>ventana(out.filter(x=>x.t.startsWith(d))));WD={dias,out,need,top,best:bs};
-   $("wtab").innerHTML=`<table class="tm"><tr><th>Día</th><th>Mejor momento</th><th>Viento</th></tr>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),dt=new Date(d+"T12:00");
+   if($("wtab"))$("wtab").innerHTML=`<table class="tm"><tr><th>Día</th><th>Mejor momento</th><th>Viento</th></tr>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),dt=new Date(d+"T12:00");
      return`<tr${i==dia?" class=hoy":""}><td><b>${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]+" "+d.slice(8)}</b></td><td>${b?`<b>${fmt(b.c[0].h)}–${fin(b.c)}</b> <span class="sm">nota ${Math.max(...b.c.map(q=>q.sc))}</span>`:`<span class="sm">no hay</span>`}</td><td><b style="font-size:18px">${mxv.v.toFixed(0)}</b> kn <span class="sm">máx ${fmt(mxv.h)} · ${rumbo(mxv.d)}</span></td></tr>`}).join("")+`</table>`;
    vientoDias()}
   $("hxh").innerHTML=fs.filter(x=>Math.abs(x.h-Math.round(x.h))<.01).map(f=>`<div class="h" style="${esHoy&&f.h+1<=hHoy?"opacity:.35":""}"><b>${fmt(f.h)}</b>
