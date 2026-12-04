@@ -26,6 +26,8 @@ h2{font-size:18px;margin:18px 0 6px}
 .why{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}.why ul{margin:6px 0 0;padding-left:4px;list-style:none}.why li{padding:4px 0;font-size:15px}
 .ley{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.ley span{color:#000;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px}
 .vto{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:-2px 0 10px}.vto div{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--mut)}.vto span{display:block;font-size:12px}.vto b{display:block;font-size:20px;color:var(--ink)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin:-2px 0 10px}.tl div{background:var(--card);border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;color:var(--mut)}.tl span{display:block;font-size:12px}.tl b{display:block;font-size:19px;color:var(--ink)}.tl .warn{outline:2px solid #ef476f}
+.seg{background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0}.seg.best{outline:2px solid var(--acc)}.seg .hr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}.seg .hr b{font-size:17px}.seg .bar{margin-bottom:5px}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
 </style></head><body>
 <h1>🪁 Kite Cumbuco</h1>
@@ -40,9 +42,9 @@ h2{font-size:18px;margin:18px 0 6px}
 <div class="tabs" id="tabs"></div>
 <div id="hero"></div>
 <div id="why"></div>
-<h2>Hora por hora</h2>
+<h2>Ventanas de tiempo</h2>
 <div class="ley"><span style="background:#06d6a0">8–10 Ideal</span><span style="background:#a7e163">6–8 Bueno</span><span style="background:#ffd166">4–6 Justo</span><span style="background:#f8961e">2–4 Flojo</span><span style="background:#7d8b96">0–2 No da</span></div>
-<div class="sm" style="margin-bottom:6px">El color y el largo de la barra son la nota de 0 a 10 para tu equipo. Adentro: viento medio y r = ráfaga. Flecha = hacia dónde sopla. ± = cuánto difieren los modelos. 🌊 = marea (m) · 🌧 = lluvia (mm/h).</div>
+<div class="sm" style="margin-bottom:6px">El día cortado en tramos según la calidad (no por hora redonda). Color = nota de 0 a 10 para tu equipo · ★ = mejor momento · 💨 viento al inicio→fin del tramo · r = ráfaga · 🌊 marea al inicio→fin · 🌧 lluvia.</div>
 <div id="horas"></div>
 <div id="cmp"></div>
 <div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
@@ -99,7 +101,15 @@ function calc(){
     const j2=M?M.time.indexOf(t.slice(0,11)+String(h+1).padStart(2,"0")+":00"):-1,tend=(j2>=0&&marea!=null)?M.sea_level_height_msl[j2]-marea:0;
     out.push({t,h,v,r,d,ll,sp,marea,ola,pm,tend,sc:score(v,r,d,ll,sp,marea,need,lag,top)});
   });
-  return{out,need,top};
+  // Pasos de 10 min: interpola entre horas para cortar ventanas por tiempo real, no por hora redonda
+  const fine=[];
+  for(let i=0;i<out.length;i++){const a=out[i],b=out[i+1];
+    if(!b||a.t.slice(0,10)!=b.t.slice(0,10)){fine.push(a);continue}
+    for(let k=0;k<6;k++){const f=k/6,L=(x,y)=>x==null||y==null?x:x+(y-x)*f,pm={};
+      for(const n in a.pm)pm[n]=L(a.pm[n],b.pm[n]);
+      const o={...a,h:a.h+f,v:L(a.v,b.v),r:L(a.r,b.r),d:f<.5?a.d:b.d,ll:L(a.ll,b.ll),sp:L(a.sp,b.sp),marea:L(a.marea,b.marea),pm};
+      o.sc=score(o.v,o.r,o.d,o.ll,o.sp,o.marea,need,lag,top);fine.push(o)}}
+  return{out:fine,need,top};
 }
 function render(){
   const{out,need,top}=calc();
@@ -107,7 +117,7 @@ function render(){
   const nd=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
   $("tabs").innerHTML=dias.map((d,i)=>{const dt=new Date(d+"T12:00");return`<button class="${i==dia?"on":""}" data-i="${i}">${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]} ${d.slice(8)}/${d.slice(5,7)}</button>`}).join("");
   const fs=out.filter(x=>x.t.startsWith(dias[dia]));
-  const ahora=new Date(),hHoy=ahora.getHours(),esHoy=dias[dia]==fechaLocal(ahora);
+  const ahora=new Date(),hHoy=ahora.getHours()+ahora.getMinutes()/60-1/6,esHoy=dias[dia]==fechaLocal(ahora);
   const ventana=arr=>{let b=null,cur=[];for(const f of[...arr,null]){if(f&&f.sc>=6){cur.push(f);continue}
     if(cur.length){const val=cur.reduce((a,x)=>a+x.sc,0);if(!b||val>b.val)b={val,c:cur}}cur=[]}return b};
   // Hoy: solo cuenta lo que todavía no pasó (la hora en curso vale si queda tiempo)
@@ -115,14 +125,27 @@ function render(){
   let best=ventana(fsVig),prox="";
   if(esHoy&&!best){for(const d of dias){if(d<=dias[dia])continue;const b=ventana(out.filter(x=>x.t.startsWith(d)));
       if(b){const dt=new Date(d+"T12:00"),nm=d==dias[dia+1]?"Mañana":nd[dt.getDay()]+" "+d.slice(8)+"/"+d.slice(5,7);
-        prox=`<div class="hero">Hoy ya no hay ventana${fs.some(x=>x.sc>=6&&x.h<hHoy)?" (ya pasó)":""} · Próximo mejor momento<b>${nm} ${b.c[0].h}:00 – ${b.c[b.c.length-1].h+1}:00</b>${(b.c.reduce((a,x)=>a+x.v,0)/b.c.length).toFixed(0)} kn ${rumbo(b.c[b.c.length>>1].d)} · nota ${Math.max(...b.c.map(x=>x.sc))}</div>`;break}}}
+        prox=`<div class="hero">Hoy ya no hay ventana${fs.some(x=>x.sc>=6&&x.h<hHoy)?" (ya pasó)":""} · Próximo mejor momento<b>${nm} ${fmt(b.c[0].h)} – ${fin(b.c)}</b>${(b.c.reduce((a,x)=>a+x.v,0)/b.c.length).toFixed(0)} kn ${rumbo(b.c[b.c.length>>1].d)} · nota ${Math.max(...b.c.map(x=>x.sc))}</div>`;break}}}
   if(esHoy&&best&&best.c[0].h<=hHoy)best.enCurso=true;
   const ok=(esHoy?fs.filter(x=>x.h>=hHoy):fs).filter(x=>x.v>=need&&x.v<=need*(top+.2)),ent=ok[0],sal=ok[ok.length-1];
-  const vto=ok.length?`<div class="vto"><div><span>Entra el viento</span><b>${ent.h}:00</b>${ent.v.toFixed(0)} kn</div><div><span>Mejor</span><b>${best?best.c[0].h+":00–"+(best.c[best.c.length-1].h+1)+":00":"—"}</b>${best?"nota "+Math.max(...best.c.map(x=>x.sc)):"no hay"}</div><div><span>Baja el viento</span><b>${sal.h+1}:00</b>${sal.h>=17?"sigue al anochecer":"cae a "+(fs.find(x=>x.h==sal.h+1)?.v??0).toFixed(0)+" kn"}</div></div>`:`<div class="vto"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
+  // Línea de tiempo: entra, pico, empieza a bajar, última entrada, salir del agua
+  let vto;
+  if(ok.length){
+    const vig=esHoy?fs.filter(x=>x.h>=hHoy):fs,pico=vig.reduce((a,b)=>b.v>a.v?b:a,vig[0]);
+    const baja=vig.find(x=>x.h>pico.h&&x.v<pico.v-1);
+    const finH=sal.h+1/6,despues=fs.find(x=>x.h>sal.h+.01);
+    const ultima=Math.max(ent.h,finH-.75);
+    vto=`<div class="tl">
+      <div><span>Entra el viento</span><b>${fmt(ent.h)}</b>${ent.v.toFixed(0)} kn</div>
+      <div><span>Pico</span><b>${fmt(pico.h)}</b>${pico.v.toFixed(0)} kn</div>
+      <div><span>Empieza a bajar</span><b>${baja?fmt(baja.h):"—"}</b>${baja?baja.v.toFixed(0)+" kn":"se sostiene"}</div>
+      <div class="warn"><span>Última entrada</span><b>${fmt(despues?ultima:17.5-.75)}</b>${despues?"para tener 45 min":"45 min antes de que oscurezca"}</div>
+      <div class="warn"><span>Salí del agua</span><b>${despues?fmt(finH):"17:30"}</b>${despues?"cae a "+despues.v.toFixed(0)+" kn":"se va la luz"}</div></div>`;
+  }else vto=`<div class="tl"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
-    $("hero").innerHTML=`<div class="hero">${best.enCurso?"🟢 Ahora · mejor momento hasta las "+(c[c.length-1].h+1)+":00":"Mejor momento"}<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
+    $("hero").innerHTML=`<div class="hero">${best.enCurso?"🟢 Ahora · mejor momento hasta las "+fin(c):"Mejor momento"}<b>${fmt(c[0].h)} – ${fin(c)}</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
   }else if(prox){$("hero").innerHTML=prox}else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
-    $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${top.h}h`:""}</div>`}
+    $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${fmt(top.h)}`:""}</div>`}
   // Por qué esa ventana
   const lag=$("lugar").value=="lag",av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   let why=[],cmp="";
@@ -134,14 +157,14 @@ function render(){
     why.push(dm>=50&&dm<=120?`🧭 Dirección ${rumbo(dm)}: side-shore, segura`:dm>140&&dm<330?`⚠️ Dirección ${rumbo(dm)}: offshore, peligrosa`:`🧭 Dirección ${rumbo(dm)}: aceptable`);
     if(!lag&&ref[0].marea!=null){const m=av(ref.map(x=>x.marea)),tr=av(ref.map(x=>x.tend));
       why.push(`🌊 Marea ${m>.8?"alta":m>.3?"media":"baja"} (${m>0?"+":""}${m.toFixed(1)} m) y ${tr<-.05?"bajando: más playa":tr>.05?"subiendo":"estable"}${m>.8?" — poca playa y shore break":""}`);
-      const pl=fs.reduce((a,b)=>b.marea>a.marea?b:a,fs[0]);if(pl.marea>.8)why.push(`↕️ Pleamar ${pl.h}h (${pl.marea.toFixed(1)} m): se evita`);}
+      const pl=fs.reduce((a,b)=>b.marea>a.marea?b:a,fs[0]);if(pl.marea>.8)why.push(`↕️ Pleamar ${fmt(pl.h)} (${pl.marea.toFixed(1)} m): se evita`);}
     if(lag)why.push("🏝️ Laguna: agua plana, sin marea ni olas");
     why.push((rm-vm)/vm>.5?`🌬️ Racheado: ráfagas de ${rm.toFixed(0)} kn, tené la depower a mano`:`🌬️ Ráfagas ${rm.toFixed(0)} kn: parejo`);
     const llm=av(ref.map(x=>x.ll));why.push(llm>.2?`🌧️ Puede llover (${llm.toFixed(1)} mm/h): mirá el radar`:"☀️ Sin lluvia");
     why.push(spm<2.5?`✅ Confianza alta: los modelos coinciden (±${spm.toFixed(0)} kn)`:spm<5?`🟡 Confianza media: ±${spm.toFixed(0)} kn entre modelos`:`🔴 Confianza baja: modelos muy distintos (±${spm.toFixed(0)} kn)`);
     const mods=Object.keys(ref[0].pm).map(n=>[n,av(ref.map(x=>x.pm[n]).filter(x=>x!=null))]).sort((a,b)=>b[1]-a[1]);
     const mx=Math.max(...mods.map(x=>x[1]),hi);
-    cmp=`<h2>Qué dice cada modelo (${ref[0].h}–${ref[ref.length-1].h+1} h)</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
+    cmp=`<h2>Qué dice cada modelo (${fmt(ref[0].h)}–${fin(ref)})</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
       `<div class="sm">Barras ya corregidas con la calibración. Las webs muestran el modelo crudo: por eso marcan menos.</div><div class="links">`+WEBS.map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(av(k.map(n=>mods.find(m=>m[0]==n)?.[1]/(CAL?.modelos?.[n]?.factor||CORR)).filter(Boolean))).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
   }
   if(!prox)$("hero").innerHTML+=vto;
@@ -151,10 +174,17 @@ function render(){
     ms.map(([n,d],i)=>`<div class="h" style="grid-template-columns:70px 1fr 110px"><b>${i==0?"🏆 ":""}${n}</b><div class="bar" style="width:${Math.max(8,d.peso/Math.max(...ms.map(x=>x[1].peso))*100)}%;background:#118ab2;color:#fff">peso ${d.peso}</div><span class="sm">erra ±${d.mae_corr.toFixed(1)} kn<br>crudo da ${Math.abs(d.sesgo).toFixed(1)} ${d.sesgo<0?"de menos":"de más"}</span></div>`).join("")+
     `<div class="sm">Cada modelo ya se corrige con su propio factor (ej. GFS ×${CAL.modelos.GFS?.factor??"-"}, ECMWF ×${CAL.modelos.ECMWF?.factor??"-"}). Actualizado ${CAL.actualizado}.</div>`}
   $("cmp").innerHTML=cmp;
-  $("horas").innerHTML=fs.map(f=>`<div class="h" style="${esHoy&&f.h<hHoy?"opacity:.35":""}"><b>${f.h}h</b>
-   <div class="bar" style="width:${Math.max(18,f.sc*10)}%;background:${col(f.sc)}">${f.v.toFixed(0)} kn <span class="sm" style="color:#0008">&nbsp;r${f.r.toFixed(0)}</span></div>
-   <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
-   <div class="sm">${f.marea!=null?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
+  // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
+  const cat=s=>s>=8?4:s>=6?3:s>=4?2:s>=2?1:0,NOM=["No da","Flojo","Justo","Bueno","Ideal"];
+  let seg=[];for(const f of fs){const k=cat(f.sc),u=seg[seg.length-1];if(u&&u.k==k)u.c.push(f);else seg.push({k,c:[f]})}
+  for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
+  for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
+  $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
+      pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
+    return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
+      <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
+      <div class="bar" style="width:${Math.max(30,sc*10)}%;background:${col(sc)}">${NOM[g.k]}${esBest?" ★":""}</div>
+      <div class="sm">💨 ${a.v.toFixed(0)}${Math.abs(z.v-a.v)>=1?"→"+z.v.toFixed(0):""} kn · r${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)} ${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
   ({lat:LAT,lon:LON,corr:CORR}=SPOT[$("lugar").value]||SPOT.mar);H=null;M=null;$("upd").textContent="Cargando pronóstico…";
@@ -167,6 +197,7 @@ async function load(){
     render();
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
+const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")},fin=c=>fmt(c[c.length-1].h+1/6);
 const fechaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 // Se actualiza sola: re-dibuja cada 5 min (pasa la hora) y baja datos nuevos cada 30 min o al volver a abrirla
 setInterval(()=>H&&render(),300000);setInterval(load,1800000);
