@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a4d68"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Kite Cumbuco</title>
+<style>
+:root{--bg:#062c3d;--card:#0b3c52;--ink:#eaf6fb;--mut:#8fb8c9;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Segoe UI,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px 30px;max-width:720px;margin:auto}
+h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
+.cfg{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.cfg label{flex:1;background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.cfg input,.cfg select{display:block;width:100%;background:none;border:0;color:var(--ink);font-size:20px;font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.tabs button{flex:none;border:0;border-radius:20px;padding:10px 14px;background:var(--card);color:var(--ink);font-size:15px}
+.tabs button.on{background:var(--acc);color:#000;font-weight:700}
+.hero{background:linear-gradient(135deg,#118ab2,#06d6a0);border-radius:18px;padding:16px;color:#022;margin:10px 0}
+.hero b{font-size:30px;display:block;line-height:1.1}.hero.no{background:linear-gradient(135deg,#6c7a89,#9aa8b5)}
+.h{display:grid;grid-template-columns:44px 1fr 74px 60px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #0f4a63}
+.bar{height:26px;border-radius:7px;display:flex;align-items:center;padding-left:8px;font-weight:700;color:#000;font-size:14px;white-space:nowrap}
+.arr{display:inline-block;font-weight:900}.sm{font-size:12px;color:var(--mut)}
+.leg{font-size:12px;color:var(--mut);margin-top:14px}
+</style></head><body>
+<h1>🪁 Kite Cumbuco</h1>
+<div class="mut" id="upd">Cargando pronóstico…</div>
+<div class="cfg">
+ <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
+ <label>Kite (m²)<input id="kite" type="number" inputmode="numeric" value="12"></label>
+ <label>Lugar<select id="lugar"><option value="mar">Mar</option><option value="lag">Laguna</option></select></label>
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="hero"></div>
+<div id="horas"></div>
+<div class="leg">Consenso ponderado de ECMWF, GFS, ICON, GEM, Météo-France y UKMO (Open-Meteo), con corrección costera ×1,25. Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
+<script>
+{
+const LAT=-3.615,LON=-38.73,CORR=1.25;
+const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICON",1],gem_seamless:["GEM",.8],meteofrance_seamless:["MF",1],ukmo_seamless:["UKMO",1.2]};
+const $=id=>document.getElementById(id);
+let H=null,M=null,dia=0;
+try{for(const k of["peso","kite","lugar"]){const v=localStorage.getItem("k_"+k);if(v)$(k).value=v}}catch(e){}
+const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g/22.5)%16];
+const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
+function score(v,r,d,ll,sp,marea,need,lag){
+  let s;
+  if(v<need*.8)s=0;else if(v<need)s=3+(v-need*.8)/(need*.2)*4;
+  else if(v<=need*1.45)s=10;else if(v<=need*1.8)s=10-(v-need*1.45)/(need*.35)*6;else s=2;
+  let f=(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?.5:.1;
+  s*=f;
+  if(v>0&&(r-v)/v>.5)s-=1.5;
+  if(ll>1)s-=1.5;else if(ll>.2)s-=.5;
+  if(sp>5)s-=1;
+  if(!lag&&marea!=null&&marea>.8)s-=4.5;else if(!lag&&marea!=null&&marea>.5)s-=1.5;
+  return Math.max(0,Math.min(10,Math.round(s*10)/10));
+}
+function calc(){
+  const peso=+$("peso").value||80,kite=+$("kite").value||12,lag=$("lugar").value=="lag";
+  try{localStorage.setItem("k_peso",peso);localStorage.setItem("k_kite",kite);localStorage.setItem("k_lugar",$("lugar").value)}catch(e){}
+  const need=peso*2.2/kite;
+  const out=[];
+  H.time.forEach((t,i)=>{
+    const h=+t.slice(11,13);if(h<6||h>17)return;
+    let W=0,v=0,r=0,s=0,c=0,ll=0;const vs=[];
+    for(const[k,[n,w]]of Object.entries(MOD)){
+      const a=H["wind_speed_10m_"+k]?.[i];if(a==null)continue;
+      const aa=a*CORR,rr=(H["wind_gusts_10m_"+k]?.[i]??a)*CORR,dd=H["wind_direction_10m_"+k]?.[i]??90;
+      W+=w;v+=aa*w;r+=rr*w;ll+=(H["precipitation_"+k]?.[i]||0)*w;
+      s+=Math.sin(dd*Math.PI/180)*w;c+=Math.cos(dd*Math.PI/180)*w;vs.push(aa);
+    }
+    if(!W)return;v/=W;r/=W;ll/=W;
+    const d=(Math.atan2(s,c)*180/Math.PI+360)%360;
+    const mu=vs.reduce((a,b)=>a+b,0)/vs.length,sp=Math.sqrt(vs.reduce((a,b)=>a+(b-mu)**2,0)/vs.length);
+    const j=M?M.time.indexOf(t):-1,marea=j>=0?M.sea_level_height_msl[j]:null,ola=j>=0?M.wave_height[j]:null;
+    out.push({t,h,v,r,d,ll,sp,marea,ola,sc:score(v,r,d,ll,sp,marea,need,lag)});
+  });
+  return{out,need};
+}
+function render(){
+  const{out,need}=calc();
+  const dias=[...new Set(out.map(x=>x.t.slice(0,10)))];
+  const nd=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  $("tabs").innerHTML=dias.map((d,i)=>{const dt=new Date(d+"T12:00");return`<button class="${i==dia?"on":""}" data-i="${i}">${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]} ${d.slice(8)}/${d.slice(5,7)}</button>`}).join("");
+  const fs=out.filter(x=>x.t.startsWith(dias[dia]));
+  let best=null,cur=[];
+  for(const f of[...fs,null]){
+    if(f&&f.sc>=6){cur.push(f);continue}
+    if(cur.length){const val=cur.reduce((a,b)=>a+b.sc,0);if(!best||val>best.val)best={val,c:cur}}cur=[];
+  }
+  if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
+    $("hero").innerHTML=`<div class="hero">Mejor momento<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
+  }else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
+    $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${top.h}h`:""}</div>`}
+  $("horas").innerHTML=fs.map(f=>`<div class="h"><b>${f.h}h</b>
+   <div class="bar" style="width:${Math.max(18,f.sc*10)}%;background:${col(f.sc)}">${f.v.toFixed(0)} kn <span class="sm" style="color:#0008">&nbsp;r${f.r.toFixed(0)}</span></div>
+   <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
+   <div class="sm">${f.marea!=null?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
+}
+async function load(){
+  const p=new URLSearchParams({latitude:LAT,longitude:LON,hourly:"wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation",models:Object.keys(MOD).join(","),wind_speed_unit:"kn",timezone:"America/Fortaleza",forecast_days:5});
+  try{
+    H=(await(await fetch("https://api.open-meteo.com/v1/forecast?"+p)).json()).hourly;
+    try{M=(await(await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,sea_level_height_msl&timezone=America/Fortaleza&forecast_days=5`)).json()).hourly}catch(e){}
+    $("upd").textContent="Actualizado "+new Date().toLocaleString("es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+    render();
+  }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dia=+b.dataset.i;render()}});
+for(const k of["peso","kite","lugar"])$(k).addEventListener("input",()=>H&&render());
+load();
+}
+</script></body></html>
