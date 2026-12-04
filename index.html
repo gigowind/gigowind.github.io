@@ -99,7 +99,7 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
   if(v>0&&(r-v)/v>.5)s-=1.5;
   if(ll>1)s-=1.5;else if(ll>.2)s-=.5;
   if(sp>5)s-=1;
-  if(!lag&&marea!=null&&marea>.8)s-=4.5;else if(!lag&&marea!=null&&marea>.5)s-=1.5;
+  if(!lag&&marea!=null&&marea>.8)s-=1.5;else if(!lag&&marea!=null&&marea>.5)s-=.5;
   return Math.max(0,Math.min(10,Math.round(s*10)/10));
 }
 function calc(){
