@@ -65,6 +65,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 
 <h2>Viento ahora (mapa)</h2>
 <iframe class="map" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=9&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
+<div class="links"><a href="instalar.html">📲 Cómo instalarla / compartirla</a></div>
 <div class="leg">Consenso ponderado de 8 modelos: ECMWF (Windy), GFS (Windguru/Windfinder), ICON (Windguru), UKMO, Météo-France, GEM, JMA y CMA, vía Open-Meteo, con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
 <script>
 {
@@ -84,7 +85,7 @@ const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0,CAL=null;
 
 const CAMPOS=["peso","kite","modelo","lineas","lugar","kmin","kmax"];
-let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar",kmin:13,v2:1}},ACT="Martín";
+let PERF={"Mi perfil":{peso:75,kite:12,modelo:"gen",lineas:24,lugar:"mar",v2:1}},ACT="Mi perfil";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
 // Ajuste de Martín (04/12): arranca con 13 kn y líneas de 25 m, aunque tenga datos viejos guardados
 if(PERF["Martín"]&&!PERF["Martín"].v2){Object.assign(PERF["Martín"],{kmin:13,lineas:25,v2:1});try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}}
