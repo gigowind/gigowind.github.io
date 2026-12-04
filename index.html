@@ -107,21 +107,26 @@ function render(){
   const nd=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
   $("tabs").innerHTML=dias.map((d,i)=>{const dt=new Date(d+"T12:00");return`<button class="${i==dia?"on":""}" data-i="${i}">${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]} ${d.slice(8)}/${d.slice(5,7)}</button>`}).join("");
   const fs=out.filter(x=>x.t.startsWith(dias[dia]));
-  let best=null,cur=[];
-  for(const f of[...fs,null]){
-    if(f&&f.sc>=6){cur.push(f);continue}
-    if(cur.length){const val=cur.reduce((a,b)=>a+b.sc,0);if(!best||val>best.val)best={val,c:cur}}cur=[];
-  }
-  const ok=fs.filter(x=>x.v>=need&&x.v<=need*(top+.2)),ent=ok[0],sal=ok[ok.length-1];
+  const ahora=new Date(),hHoy=ahora.getHours(),esHoy=dias[dia]==fechaLocal(ahora);
+  const ventana=arr=>{let b=null,cur=[];for(const f of[...arr,null]){if(f&&f.sc>=6){cur.push(f);continue}
+    if(cur.length){const val=cur.reduce((a,x)=>a+x.sc,0);if(!b||val>b.val)b={val,c:cur}}cur=[]}return b};
+  // Hoy: solo cuenta lo que todavía no pasó (la hora en curso vale si queda tiempo)
+  const fsVig=esHoy?fs.filter(x=>x.h>=hHoy):fs;
+  let best=ventana(fsVig),prox="";
+  if(esHoy&&!best){for(const d of dias){if(d<=dias[dia])continue;const b=ventana(out.filter(x=>x.t.startsWith(d)));
+      if(b){const dt=new Date(d+"T12:00"),nm=d==dias[dia+1]?"Mañana":nd[dt.getDay()]+" "+d.slice(8)+"/"+d.slice(5,7);
+        prox=`<div class="hero">Hoy ya no hay ventana${fs.some(x=>x.sc>=6&&x.h<hHoy)?" (ya pasó)":""} · Próximo mejor momento<b>${nm} ${b.c[0].h}:00 – ${b.c[b.c.length-1].h+1}:00</b>${(b.c.reduce((a,x)=>a+x.v,0)/b.c.length).toFixed(0)} kn ${rumbo(b.c[b.c.length>>1].d)} · nota ${Math.max(...b.c.map(x=>x.sc))}</div>`;break}}}
+  if(esHoy&&best&&best.c[0].h<=hHoy)best.enCurso=true;
+  const ok=(esHoy?fs.filter(x=>x.h>=hHoy):fs).filter(x=>x.v>=need&&x.v<=need*(top+.2)),ent=ok[0],sal=ok[ok.length-1];
   const vto=ok.length?`<div class="vto"><div><span>Entra el viento</span><b>${ent.h}:00</b>${ent.v.toFixed(0)} kn</div><div><span>Mejor</span><b>${best?best.c[0].h+":00–"+(best.c[best.c.length-1].h+1)+":00":"—"}</b>${best?"nota "+Math.max(...best.c.map(x=>x.sc)):"no hay"}</div><div><span>Baja el viento</span><b>${sal.h+1}:00</b>${sal.h>=17?"sigue al anochecer":"cae a "+(fs.find(x=>x.h==sal.h+1)?.v??0).toFixed(0)+" kn"}</div></div>`:`<div class="vto"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
-    $("hero").innerHTML=`<div class="hero">Mejor momento<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
-  }else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
+    $("hero").innerHTML=`<div class="hero">${best.enCurso?"🟢 Ahora · mejor momento hasta las "+(c[c.length-1].h+1)+":00":"Mejor momento"}<b>${c[0].h}:00 – ${c[c.length-1].h+1}:00</b>${vm.toFixed(0)} kn ${rumbo(mid.d)} · tu ${$("kite").value} m² rinde ${need.toFixed(0)}–${(need*top).toFixed(0)} kn${mid.marea!=null?` · marea ${mid.marea>0?"+":""}${mid.marea.toFixed(1)} m`:""}</div>`;
+  }else if(prox){$("hero").innerHTML=prox}else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
     $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${top.h}h`:""}</div>`}
   // Por qué esa ventana
   const lag=$("lugar").value=="lag",av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   let why=[],cmp="";
-  const ref=best?best.c:fs.filter(x=>x.h>=12&&x.h<=16);
+  const ref=best?best.c:fsVig.filter(x=>x.h>=12&&x.h<=16);
   if(ref.length){
     const vm=av(ref.map(x=>x.v)),rm=av(ref.map(x=>x.r)),spm=av(ref.map(x=>x.sp)),dm=ref[ref.length>>1].d;
     const lo=need,hi=need*top;
@@ -139,14 +144,14 @@ function render(){
     cmp=`<h2>Qué dice cada modelo (${ref[0].h}–${ref[ref.length-1].h+1} h)</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
       `<div class="sm">Barras ya corregidas con la calibración. Las webs muestran el modelo crudo: por eso marcan menos.</div><div class="links">`+WEBS.map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(av(k.map(n=>mods.find(m=>m[0]==n)?.[1]/(CAL?.modelos?.[n]?.factor||CORR)).filter(Boolean))).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
   }
-  $("hero").innerHTML+=vto;
+  if(!prox)$("hero").innerHTML+=vto;
   $("why").innerHTML=why.length?`<div class="why"><b>${best?"Por qué te recomiendo este horario":"Por qué hoy no conviene"}</b><ul>${why.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
   if(CAL&&CAL.modelos){const ms=Object.entries(CAL.modelos).sort((a,b)=>a[1].mae_corr-b[1].mae_corr);
     cmp+=`<h2>Calibración con viento real</h2><div class="sm">Comparado con la estación ${CAL.estacion} durante ${CAL.dias} días (pronóstico de 1 día antes vs lo medido, 8–17 h). Se actualiza todos los días. Más acertado arriba (error después de corregir).</div>`+
     ms.map(([n,d],i)=>`<div class="h" style="grid-template-columns:70px 1fr 110px"><b>${i==0?"🏆 ":""}${n}</b><div class="bar" style="width:${Math.max(8,d.peso/Math.max(...ms.map(x=>x[1].peso))*100)}%;background:#118ab2;color:#fff">peso ${d.peso}</div><span class="sm">erra ±${d.mae_corr.toFixed(1)} kn<br>crudo da ${Math.abs(d.sesgo).toFixed(1)} ${d.sesgo<0?"de menos":"de más"}</span></div>`).join("")+
     `<div class="sm">Cada modelo ya se corrige con su propio factor (ej. GFS ×${CAL.modelos.GFS?.factor??"-"}, ECMWF ×${CAL.modelos.ECMWF?.factor??"-"}). Actualizado ${CAL.actualizado}.</div>`}
   $("cmp").innerHTML=cmp;
-  $("horas").innerHTML=fs.map(f=>`<div class="h"><b>${f.h}h</b>
+  $("horas").innerHTML=fs.map(f=>`<div class="h" style="${esHoy&&f.h<hHoy?"opacity:.35":""}"><b>${f.h}h</b>
    <div class="bar" style="width:${Math.max(18,f.sc*10)}%;background:${col(f.sc)}">${f.v.toFixed(0)} kn <span class="sm" style="color:#0008">&nbsp;r${f.r.toFixed(0)}</span></div>
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
    <div class="sm">${f.marea!=null?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
@@ -162,6 +167,10 @@ async function load(){
     render();
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
+const fechaLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+// Se actualiza sola: re-dibuja cada 5 min (pasa la hora) y baja datos nuevos cada 30 min o al volver a abrirla
+setInterval(()=>H&&render(),300000);setInterval(load,1800000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dia=+b.dataset.i;render()}});
 for(const k of["peso","kite","modelo","lineas"])$(k).addEventListener("input",()=>H&&render());
 $("lugar").addEventListener("change",load);
