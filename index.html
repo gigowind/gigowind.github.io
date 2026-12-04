@@ -40,7 +40,7 @@ h2{font-size:18px;margin:18px 0 6px}
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
  <label>Kite (m²)<input id="kite" type="number" inputmode="numeric" value="12"></label>
  <label>Kite<select id="modelo"><option value="orbit">North Orbit</option><option value="reach">North Reach</option><option value="pulse">North Pulse</option><option value="carve">North Carve</option><option value="evo">Duotone Evo</option><option value="rebel">Duotone Rebel</option><option value="neo">Duotone Neo</option><option value="dice">Duotone Dice</option><option value="juice">Duotone Juice (light wind)</option><option value="switchblade">Cabrinha Switchblade</option><option value="moto">Cabrinha Moto</option><option value="drifter">Cabrinha Drifter</option><option value="bandit">F-One Bandit</option><option value="breeze">F-One Breeze (light wind)</option><option value="xr">Core XR</option><option value="nexus">Core Nexus</option><option value="edge">Ozone Edge</option><option value="enduro">Ozone Enduro</option><option value="rpm">Slingshot RPM</option><option value="pivot">Naish Pivot</option><option value="e8xs">Eleveight XS</option><option value="e8rs">Eleveight RS</option><option value="e8fs">Eleveight FS</option><option value="e8ws">Eleveight WS</option><option value="e8os">Eleveight OS</option><option value="e8cs">Eleveight CS</option><option value="gen">Otro / genérico</option></select></label>
- <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="22"></label>
+ <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="25"></label>
  <label>Lugar<select id="lugar"><option value="mar">Mar</option><option value="lag">Cauípe</option></select></label>
 </div>
 <div id="ahora"></div>
@@ -70,7 +70,7 @@ const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0,CAL=null;
 
 const CAMPOS=["peso","kite","modelo","lineas","lugar"];
-let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:22,lugar:"mar"}},ACT="Martín";
+let PERF={"Martín":{peso:82,kite:12,modelo:"orbit",lineas:25,lugar:"mar"}},ACT="Martín";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
 const guardar=()=>{PERF[ACT]=Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]));try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
 const pintarPerfiles=()=>{$("perfil").innerHTML=Object.keys(PERF).map(n=>`<option ${n==ACT?"selected":""}>${n.replace(/</g,"")}</option>`).join("")+`<option value="__nuevo">＋ Nuevo usuario…</option>`+(Object.keys(PERF).length>1?`<option value="__borrar">✕ Borrar ${ACT.replace(/</g,"")}</option>`:"");for(const k of CAMPOS)if(PERF[ACT]?.[k]!=null)$(k).value=PERF[ACT][k]};
