@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a4d68"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,15 +27,15 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 <div class="cfg">
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
  <label>Kite (m²)<input id="kite" type="number" inputmode="numeric" value="12"></label>
- <label>Lugar<select id="lugar"><option value="mar">Mar</option><option value="lag">Laguna</option></select></label>
+ <label>Lugar<select id="lugar"><option value="mar">Cumbuco (mar)</option><option value="lag">Laguna Cauípe</option></select></label>
 </div>
 <div class="tabs" id="tabs"></div>
 <div id="hero"></div>
 <div id="horas"></div>
-<div class="leg">Consenso ponderado de ECMWF, GFS, ICON, GEM, Météo-France y UKMO (Open-Meteo), con corrección costera ×1,25. Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
+<div class="leg">Consenso ponderado de ECMWF, GFS, ICON, GEM, Météo-France y UKMO (Open-Meteo), con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
 <script>
 {
-const LAT=-3.615,LON=-38.73,CORR=1.25;
+const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25},lag:{lat:-3.648,lon:-38.772,corr:1.15}};let LAT,LON,CORR;
 const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICON",1],gem_seamless:["GEM",.8],meteofrance_seamless:["MF",1],ukmo_seamless:["UKMO",1.2]};
 const $=id=>document.getElementById(id);
 let H=null,M=null,dia=0;
@@ -97,6 +97,7 @@ function render(){
    <div class="sm">${f.marea!=null?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
 }
 async function load(){
+  ({lat:LAT,lon:LON,corr:CORR}=SPOT[$("lugar").value]||SPOT.mar);H=null;M=null;$("upd").textContent="Cargando pronóstico…";
   const p=new URLSearchParams({latitude:LAT,longitude:LON,hourly:"wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation",models:Object.keys(MOD).join(","),wind_speed_unit:"kn",timezone:"America/Fortaleza",forecast_days:5});
   try{
     H=(await(await fetch("https://api.open-meteo.com/v1/forecast?"+p)).json()).hourly;
@@ -106,7 +107,8 @@ async function load(){
   }catch(e){$("upd").textContent="Sin conexión: no se pudo bajar el pronóstico."}
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dia=+b.dataset.i;render()}});
-for(const k of["peso","kite","lugar"])$(k).addEventListener("input",()=>H&&render());
+for(const k of["peso","kite"])$(k).addEventListener("input",()=>H&&render());
+$("lugar").addEventListener("change",load);
 load();
 }
 </script></body></html>
