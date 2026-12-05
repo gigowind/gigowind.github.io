@@ -49,7 +49,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
  <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
  <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
  <div class="sm" style="flex-basis:100%">Tu nombre y equipo se guardan para las estadísticas de la app.</div>
-  <label>Lugar<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="premia">Premià de Mar (ES)</option></select></label>
+  <label>Lugar<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="uruau">Lagoa do Uruaú</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option><option value="premia">Premià de Mar (ES)</option></select></label>
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
@@ -76,16 +76,28 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 // Cada spot: zona horaria, si tiene marea que importe, si usa la calibración de Fortaleza y cómo le pega cada dirección
 const dirCumbuco=d=>(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?.5:.1;
 const dirPremia=d=>((d>=40&&d<=100)||(d>=170&&d<=250))?1:(d>100&&d<170)?.8:((d>=20&&d<40)||(d>250&&d<=280))?.5:.1; // costa mira al SE: tramontana/mestral = offshore
-const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:true,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
-  lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92,tz:"America/Fortaleza",marea:false,cal:true,obs:true,dir:dirCumbuco,nombre:"Laguna Cauípe"},
-  // 05/12 spots del Ceará: misma calibración de modelos; el ajuste en vivo con el aeropuerto solo cerca de Fortaleza
-  taiba:{lat:-3.505,lon:-38.915,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:true,dir:dirCumbuco,nombre:"Taíba"},
-  paracuru:{lat:-3.405,lon:-39.02,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:true,dir:dirCumbuco,nombre:"Paracuru"},
-  guajiru:{lat:-2.89,lon:-39.905,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Ilha do Guajiru"},
-  prea:{lat:-2.817,lon:-40.418,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Preá"},
-  jeri:{lat:-2.795,lon:-40.505,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Jericoacoara (Malhada)"},
-  guriu:{lat:-2.836,lon:-40.586,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Guriú"},
-  tatajuba:{lat:-2.877,lon:-40.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Tatajuba"},
+const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
+  lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Laguna Cauípe"},
+  // Spots del Ceará (05/12): mismos parámetros de Cumbuco; ajuste en vivo con el aeropuerto más cercano (Fortaleza SBFZ / Jericoacoara SBJE)
+  futuro:{lat:-3.74,lon:-38.455,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Fortaleza (Praia do Futuro)"},
+  pecem:{lat:-3.545,lon:-38.83,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Pecém"},
+  taiba:{lat:-3.505,lon:-38.915,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Taíba"},
+  paracuru:{lat:-3.405,lon:-39.02,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Paracuru"},
+  lagoinha:{lat:-3.32,lon:-39.25,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Lagoinha"},
+  flecheiras:{lat:-3.217,lon:-39.27,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Flecheiras"},
+  mundau:{lat:-3.18,lon:-39.37,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Mundaú"},
+  icarai:{lat:-3.03,lon:-39.645,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Icaraí de Amontada"},
+  moitas:{lat:-3.0,lon:-39.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Moitas"},
+  guajiru:{lat:-2.89,lon:-39.905,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Ilha do Guajiru"},
+  prea:{lat:-2.817,lon:-40.418,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Preá"},
+  jeri:{lat:-2.795,lon:-40.505,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Jericoacoara (Malhada)"},
+  guriu:{lat:-2.836,lon:-40.586,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Guriú"},
+  tatajuba:{lat:-2.877,lon:-40.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Tatajuba"},
+  uruau:{lat:-4.25,lon:-38.15,corr:1.15,rel:0.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Lagoa do Uruaú"},
+  jijoca:{lat:-2.85,lon:-40.46,corr:1.15,rel:0.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Lagoa do Paraíso (Jijoca)"},
+  cverde:{lat:-4.34,lon:-37.99,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Prainha do Canto Verde"},
+  canoa:{lat:-4.53,lon:-37.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Canoa Quebrada"},
+  icapui:{lat:-4.7,lon:-37.35,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Icapuí"},
   premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"}};
 const catV=(v,n)=>v<n*.867?0:v<n*.9?1:v<n*1.033?2:v<n*1.067?3:v<n*1.233?4:v<n*1.367?5:6; // Martín 05/12: ideal 16–18 (redondeado), pasado 18,5–20, volando 20+
 const STARS=k=>"★".repeat([1,2,3,4,5,3,1][k])+"☆".repeat(5-[1,2,3,4,5,3,1][k]);
@@ -164,11 +176,12 @@ function calc(){
     out.push({t,h,v,r,d,ll,sp,marea,ola,pm,tend,sc:score(v,r,d,ll,sp,marea,need,lag,top)});
   });
   // Ajuste en vivo con el aeropuerto (SBFZ, cada 30 min): el pronóstico de las próximas 6 h se corre hacia lo medido, + mar abierto (rel)
-  if(SP.obs&&OBS?.hora){const e=out.find(o=>o.t==OBS.hora);
-    if(e&&e.v>0){const ra=Math.min(1.5,Math.max(.75,OBS.kn*SP.rel/e.v)),oh=e.h;
-      for(const o of out)if(o.t.slice(0,10)==OBS.hora.slice(0,10)&&o.h>=oh){const k=1+(ra-1)*Math.max(0,1-(o.h-oh)/6);
+  const OB=SP.obs&&OBS?(OBS[SP.obs]||(SP.obs=="SBFZ"&&OBS.hora?OBS:null)):null;
+  if(OB?.hora){const e=out.find(o=>o.t==OB.hora);
+    if(e&&e.v>0){const ra=Math.min(1.5,Math.max(.75,OB.kn*SP.rel/e.v)),oh=e.h;
+      for(const o of out)if(o.t.slice(0,10)==OB.hora.slice(0,10)&&o.h>=oh){const k=1+(ra-1)*Math.max(0,1-(o.h-oh)/6);
         o.v*=k;o.r*=k;for(const n in o.pm)o.pm[n]*=k;o.sc=score(o.v,o.r,o.d,o.ll,o.sp,o.marea,need,lag,top)}
-      $("upd")&&($("upd").dataset.obs=`Aeropuerto ${OBS.hora.slice(11,16)}: ${OBS.kn} kn`)}}
+      $("upd")&&($("upd").dataset.obs=`Aeropuerto ${SP.obs} ${OB.hora.slice(11,16)}: ${OB.kn} kn`)}}
   // Pasos de 10 min: interpola entre horas para cortar ventanas por tiempo real, no por hora redonda
   const fine=[];
   for(let i=0;i<out.length;i++){const a=out[i],b=out[i+1];
