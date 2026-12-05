@@ -102,8 +102,8 @@ const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
 function score(v,r,d,ll,sp,marea,need,lag,top){
   let s;if(!lag&&marea!=null&&marea>.5)v-=1; // marea alta: cuenta como 1 kn menos
-  if(v<need*.85)s=0;else if(v<need)s=1+(v-need*.85)/(need*.15)*2.5;
-  else if(v<need*1.2)s=4.5+(v-need)/(need*.2)*5.5; // justo al arrancar, ideal ~20 % arriba
+  if(v<need*.85)s=0;else if(v<need)s=1+(v-need*.85)/(need*.15)*4; // 05/12: debajo del mínimo = justito/flojo
+  else if(v<need*1.1)s=6.5+(v-need)/(need*.1)*3.5; // desde el mínimo ya navega bien; ideal 10 % arriba
   else if(v<=need*top)s=10;else if(v<=need*(top+.35))s=10-(v-need*top)/(need*.35)*6;else s=2;
   let f=SP.dir(d);
   s*=f;
