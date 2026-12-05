@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a4d68"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>APP GigoWind</title>
+<title>GigoWind Forecast</title>
 <style>
 :root{--bg:#062c3d;--card:#0b3c52;--ink:#eaf6fb;--mut:#8fb8c9;--acc:#ffd166}
 *{box-sizing:border-box;min-width:0}
@@ -39,8 +39,9 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 .seg .lbl{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:5px}.seg .nota{height:8px;border-radius:4px;background:#ffffff14;margin-bottom:6px;overflow:hidden}.seg .nota i{display:block;height:100%;border-radius:4px}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
 </style></head><body>
-<h1><img src="icon-192.png" alt="" style="width:38px;height:38px;border-radius:9px;vertical-align:-6px;margin-right:6px">APP GigoWind <span id="spotT" style="font-size:21px;font-weight:700;color:var(--acc)"></span></h1>
-<div style="color:var(--acc);font-weight:700;font-size:15px;margin:-2px 0 2px">El viento que de verdad sopla · kite y wing</div>
+<h1><img src="icon-192.png" alt="" style="width:38px;height:38px;border-radius:9px;vertical-align:-6px;margin-right:6px">GigoWind <span style="font-weight:600;color:#9cc3d3">Forecast</span></h1>
+
+<div id="spotT" style="font-size:21px;font-weight:800;color:var(--acc);margin:0 0 2px"></div>
 <div class="mut" id="upd">Cargando pronóstico…</div>
 <details class="perf"><summary id="resumen">Usuario y equipo</summary><div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label>
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
@@ -50,7 +51,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
  <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
  <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
  <div class="sm" style="flex-basis:100%">Tu nombre y equipo se guardan para las estadísticas de la app.</div>
-  <label>Lugar<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="uruau">Lagoa do Uruaú</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option><option value="premia">Premià de Mar (ES)</option></select></label>
+  <label>Spot<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="uruau">Lagoa do Uruaú</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option><option value="premia">Premià de Mar (ES)</option></select></label>
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
@@ -292,7 +293,7 @@ function render(){
       <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
-  SP=SPOT[$("lugar").value]||SPOT.mar;$("spotT").textContent="· Spot: "+($("lugar").selectedOptions[0]?.text||SP.nombre);({lat:LAT,lon:LON,corr:CORR}=SP);
+  SP=SPOT[$("lugar").value]||SPOT.mar;$("spotT").textContent="📍 Spot: "+($("lugar").selectedOptions[0]?.text||SP.nombre);({lat:LAT,lon:LON,corr:CORR}=SP);
   document.querySelectorAll("iframe.map").forEach(f=>{const u=new URL(f.src);for(const k of["lat","detailLat"])u.searchParams.set(k,LAT);for(const k of["lon","detailLon"])u.searchParams.set(k,LON);if(f.src!=u.href)f.src=u.href});H=null;M=null;$("upd").textContent="Cargando pronóstico…";
   const p=new URLSearchParams({latitude:LAT,longitude:LON,hourly:"wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation",models:Object.keys(MOD).join(","),wind_speed_unit:"kn",timezone:SP.tz,daily:"sunrise,sunset",forecast_days:5});
   try{
