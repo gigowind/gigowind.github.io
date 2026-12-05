@@ -51,7 +51,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
  <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
  <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
  <div class="sm" style="flex-basis:100%">Tu nombre, apellido, país y equipo se guardan para las estadísticas de la app.</div>
-  <label>Spot<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="uruau">Lagoa do Uruaú</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option><option value="premia">Premià de Mar (ES)</option></select></label>
+  <label>Spot<select id="lugar"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="uruau">Lagoa do Uruaú</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option><option value="aguila">El Águila (San Isidro, BA)</option><option value="chascomus">Laguna de Chascomús (BA)</option><option value="bosque">Bosque Alegre (San Isidro, BA)</option><option value="premia">Premià de Mar (ES)</option></select></label>
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
@@ -77,6 +77,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 {
 // Cada spot: zona horaria, si tiene marea que importe, si usa la calibración de Fortaleza y cómo le pega cada dirección
 const dirCumbuco=d=>(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?.5:.1;
+const dirAguila=d=>(d<=150)?1:(d>=330||d<=180)?.7:.1; // río al NE: N–E–SE bien, SO/O = offshore
 const dirPremia=d=>((d>=40&&d<=100)||(d>=170&&d<=250))?1:(d>100&&d<170)?.8:((d>=20&&d<40)||(d>250&&d<=280))?.5:.1; // costa mira al SE: tramontana/mestral = offshore
 const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
   lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Laguna Cauípe"},
@@ -100,6 +101,9 @@ const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America
   cverde:{lat:-4.34,lon:-37.99,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Prainha do Canto Verde"},
   canoa:{lat:-4.53,lon:-37.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Canoa Quebrada"},
   icapui:{lat:-4.7,lon:-37.35,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Icapuí"},
+  aguila:{lat:-34.474,lon:-58.483,corr:1.1,rel:1,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:dirAguila,nombre:"El Águila (San Isidro)"},
+  chascomus:{lat:-35.585,lon:-58.015,corr:1.1,rel:0.95,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:d=>1,nombre:"Laguna de Chascomús"},
+  bosque:{lat:-34.460,lon:-58.498,corr:1.1,rel:1,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:dirAguila,nombre:"Bosque Alegre (San Isidro)"},
   premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"}};
 const catV=(v,n)=>v<n*.867?0:v<n*.9?1:v<n*1.033?2:v<n*1.067?3:v<n*1.233?4:v<n*1.367?5:6; // Martín 05/12: ideal 16–18 (redondeado), pasado 18,5–20, volando 20+
 const STARS=k=>"★".repeat([1,2,3,4,5,3,1][k])+"☆".repeat(5-[1,2,3,4,5,3,1][k]);
