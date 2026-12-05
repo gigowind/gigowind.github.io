@@ -207,8 +207,9 @@ function render(){
   $("tabs").innerHTML=dias.map((d,i)=>{const dt=new Date(d+"T12:00");return`<button class="${i==dia?"on":""}" data-i="${i}">${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]} ${d.slice(8)}/${d.slice(5,7)}</button>`}).join("");
   const fs=out.filter(x=>x.t.startsWith(dias[dia]));
   const ahora=ahoraSpot(),hHoy=ahora.getHours()+ahora.getMinutes()/60-1/6,esHoy=dias[dia]==fechaLocal(ahora);
-  const ventana=arr=>{let b=null,cur=[];for(const f of[...arr,null]){if(f&&f.sc>=6){cur.push(f);continue}
-    if(cur.length>=SES*6&&!b)b={val:cur.reduce((a,x)=>a+x.sc,0),c:cur};cur=[]}return b};
+  const LGv=$("lugar").value=="lag",esIdeal=f=>catV(f.v-(!LGv&&f.marea>.5&&f.v<need*1.233?1:0),need)==4; // mismo corte que las ventanas
+  const ventana=arr=>{let b=null,cur=[];for(const f of[...arr,null]){if(f&&esIdeal(f)){cur.push(f);continue}
+    if(cur.length>=2&&!b)b={val:cur.reduce((a,x)=>a+x.sc,0),c:cur};cur=[]}return b};
   // Hoy: solo cuenta lo que todavía no pasó (la hora en curso vale si queda tiempo)
   const nomDia=d=>(d==fechaLocal(ahora)?"HOY":d==dias[dias.indexOf(fechaLocal(ahora))+1]?"Mañana":nd[new Date(d+"T12:00").getDay()])+" "+d.slice(8)+"/"+d.slice(5,7);
   const fsVig=esHoy?fs.filter(x=>x.h>=hHoy):fs;
