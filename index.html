@@ -29,7 +29,7 @@ h2{font-size:18px;margin:18px 0 6px}
 .tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin:-2px 0 10px}.tl div{background:var(--card);border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;color:var(--mut)}.tl span{display:block;font-size:12px}.tl b{display:block;font-size:19px;color:var(--ink)}.tl .warn{outline:2px solid #ef476f}
 .seg{background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0}.seg.best{outline:2px solid var(--acc)}.seg .hr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}.seg .hr b{font-size:17px}.seg .bar{margin-bottom:5px}
 .kn{font-size:30px;font-weight:800;line-height:1.1;margin:2px 0}.kn small{font-size:16px;font-weight:600}
-.hxh{background:var(--card);border-radius:12px;padding:10px 12px;margin:14px 0}.hxh summary{font-size:17px;font-weight:700;cursor:pointer;min-height:30px}.hxh .h{grid-template-columns:52px 1fr 64px 56px}
+.hxh{background:var(--card);border-radius:12px;padding:10px 12px;margin:14px 0}.hxh summary{font-size:17px;font-weight:700;cursor:pointer;min-height:30px}.hxh .h{grid-template-columns:46px 1fr 52px 48px;gap:6px}
 .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:10px 0}.now>div{background:var(--card);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}.now span{display:block;font-size:12px}.now b{display:block;white-space:nowrap;font-size:clamp(24px,8vw,34px);line-height:1.1;color:var(--ink)}.now b small{font-size:15px}
 .mar{background:var(--card);border-radius:14px;padding:10px 12px;margin:8px 0}.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-top:6px}.mrow div{text-align:center;border-radius:10px;padding:6px;font-size:13px}.mrow .alta{background:#118ab233}.mrow .baja{background:#06d6a022}.mrow span{display:block;font-size:11px;color:var(--mut)}.mrow b{display:block;font-size:18px}
 .tm{width:100%;margin-top:10px;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}.tm th,.tm td{padding:8px 10px;text-align:left;border-bottom:1px solid #0f4a63;vertical-align:top}.tm th{color:var(--mut);font-weight:500;font-size:13px}.tm tr.hoy{background:#ffd16622}
@@ -274,12 +274,13 @@ function render(){
    if($("wtab"))$("wtab").innerHTML=`<table class="tm"><tr><th>Día</th><th>Mejor momento</th><th>Viento</th></tr>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),dt=new Date(d+"T12:00");
      return`<tr${i==dia?" class=hoy":""}><td><b>${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]+" "+d.slice(8)}</b></td><td>${b?`<b>${fmt(b.c[0].h)}–${fin(b.c)}</b> <span class="sm">nota ${Math.max(...b.c.map(q=>q.sc))}</span>`:`<span class="sm">no hay</span>`}</td><td><b style="font-size:18px">${mxv.v.toFixed(0)}</b> kn <span class="sm">máx ${fmt(mxv.h)} · ${rumbo(mxv.d)}</span></td></tr>`}).join("")+`</table>`;
    vientoDias()}
+  const cat=f=>{const v=f.v-(!lag&&f.marea>.5&&f.v<need*1.233?1:0);return catV(v,need)},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
+  const pk=v=>Math.min(1,Math.max(0,(v-10)/16)),anchoKn=v=>Math.max(6,pk(v)*100); // barra proporcional a los nudos: 10 kn = mínima, 26 kn = entera
   $("hxh").innerHTML=fs.filter(x=>Math.abs(x.h-Math.round(x.h))<.01).map(f=>`<div class="h" style="${esHoy&&f.h+1<=hHoy?"opacity:.35":""}"><b>${fmt(f.h)}</b>
-   <div class="bar" style="width:${Math.max(30,f.sc*10)}%;background:${col(f.sc)};font-size:18px">${f.v.toFixed(0)} kn <span class="sm" style="color:#0009">&nbsp;r${f.r.toFixed(0)}</span></div>
-   <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
+   <div class="bar" style="width:calc(62px + (100% - 62px)*${pk(f.v).toFixed(3)});min-width:max-content;padding-right:8px;box-sizing:border-box;background:${CC[cat(f)]};font-size:18px">${f.v.toFixed(0)} kn</div>
+   <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">ráf ${f.r.toFixed(0)}</div></div>
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
   // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
-  const cat=f=>{const v=f.v-(!lag&&f.marea>.5&&f.v<need*1.233?1:0);return catV(v,need)},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
   const tk=f=>lag||f.marea==null?"":(f.tend<-.1?"-":f.tend>.1?"+":"=");
   let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
@@ -289,7 +290,7 @@ function render(){
       pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${NOM[g.k]} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")+(g.ma?" alta (−1 kn)":"")}`})()}</div><div class="nota"><i style="width:${Math.max(6,(g.k+1)/7*100)}%;background:${CC[g.k]}"></i></div>
+      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${NOM[g.k]} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")+(g.ma?" alta (−1 kn)":"")}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${CC[g.k]}"></i></div>
       <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
