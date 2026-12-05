@@ -45,7 +45,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 <div class="mut" id="upd">Cargando pronóstico…</div>
 <details class="perf"><summary id="resumen">Usuario y equipo</summary><div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label><label style="flex-basis:40%">Apellido *<input id="apellido" type="text" autocomplete="family-name" maxlength="30" placeholder="tu apellido"></label><label style="flex-basis:40%">País de origen *<input id="pais" type="text" list="paises" maxlength="30" placeholder="ej. Argentina"></label><datalist id="paises"><option>Argentina<option>Brasil<option>Uruguay<option>Chile<option>Paraguay<option>Perú<option>Colombia<option>México<option>España<option>Portugal<option>Italia<option>Francia<option>Alemania<option>Países Bajos<option>Reino Unido<option>Estados Unidos<option>Canadá</datalist>
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
- <label>Kite / Wing (m²)<input id="kite" type="number" inputmode="decimal" step="0.5" value="12"></label>
+ <label>Kite / Wing (m)<input id="kite" type="number" inputmode="decimal" step="0.5" value="12"></label>
  <label>Equipo<select id="modelo"><optgroup label="🪁 Kite"><option value="orbit">North Orbit</option><option value="reach">North Reach</option><option value="pulse">North Pulse</option><option value="carve">North Carve</option><option value="evo">Duotone Evo</option><option value="rebel">Duotone Rebel</option><option value="neo">Duotone Neo</option><option value="dice">Duotone Dice</option><option value="juice">Duotone Juice (light wind)</option><option value="switchblade">Cabrinha Switchblade</option><option value="moto">Cabrinha Moto</option><option value="drifter">Cabrinha Drifter</option><option value="bandit">F-One Bandit</option><option value="breeze">F-One Breeze (light wind)</option><option value="xr">Core XR</option><option value="nexus">Core Nexus</option><option value="edge">Ozone Edge</option><option value="enduro">Ozone Enduro</option><option value="rpm">Slingshot RPM</option><option value="pivot">Naish Pivot</option><option value="e8xs">Eleveight XS</option><option value="e8rs">Eleveight RS</option><option value="e8fs">Eleveight FS</option><option value="e8ws">Eleveight WS</option><option value="e8os">Eleveight OS</option><option value="e8cs">Eleveight CS</option><option value="gen">Otro / genérico</option></optgroup><optgroup label="Wing foil"><option value="w_slick">Duotone Slick</option><option value="w_unit">Duotone Unit</option><option value="w_strike">F-One Strike</option><option value="w_swing">F-One Swing</option><option value="w_awing">Armstrong A-Wing</option><option value="w_wasp">Ozone Wasp</option><option value="w_mantis">Cabrinha Mantis</option><option value="w_nova">North Nova</option><option value="w_mode">North Mode</option><option value="w_gong">Gong Wing</option><option value="w_adx">Naish ADX</option><option value="w_e8">Eleveight WFS</option><option value="w_gen">Otro wing / genérico</option></optgroup></select></label>
  <label>Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="25"></label>
  <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
@@ -157,7 +157,7 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
 function calc(){
   const peso=+$("peso").value||80,kite=+$("kite").value||12,lag=$("lugar").value=="lag";
   guardar();
-  $("resumen").innerHTML=`👤 <b>${ACT.replace(/</g,"")}</b> · ${peso} kg · ${$("modelo").selectedOptions[0]?.text||""} ${kite} m²${$("modelo").value.startsWith("w_")?"":" · líneas "+$("lineas").value+" m"}${$("kmin").value||$("kmax").value?` · rango ${$("kmin").value||"auto"}–${$("kmax").value||"auto"} kn`:""} · ${$("lugar").selectedOptions[0]?.text||""}`;
+  $("resumen").innerHTML=`👤 <b>${ACT.replace(/</g,"")}</b> · ${peso} kg · ${$("modelo").selectedOptions[0]?.text||""} ${kite} m${$("modelo").value.startsWith("w_")?"":" · líneas "+$("lineas").value+" m"}${$("kmin").value||$("kmax").value?` · rango ${$("kmin").value||"auto"}–${$("kmax").value||"auto"} kn`:""} · ${$("lugar").selectedOptions[0]?.text||""}`;
   const km=KITES[$("modelo").value]||KITES.gen,lin=+$("lineas").value||24;
 
   // Orbit: alto aspecto, buen bajo viento y mucho rango arriba (depower). Líneas cortas = menos potencia abajo.
@@ -165,6 +165,8 @@ function calc(){
   // Rango personal: si el usuario cargó con cuánto arranca / anda sobrado, manda eso
   const kmin=+$("kmin").value,kmax=+$("kmax").value;
   if(kmin>0)need=kmin;if(kmax>need)top=kmax/need;else if(kmin>0)top=km[1];
+  const TAMS=WING?[2,2.5,3,3.5,4,4.5,5,5.5,6,7]:[5,6,7,8,9,10,11,12,13,14,15,17];window.EQ=WING?"wing":"kite";window.KM2=kite;
+  window.tamIdeal=v=>{const r=need*kite*1.15/Math.max(v,1);return TAMS.reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a)};
   const out=[];
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13),sl=SOL[t.slice(0,10)]||[6,17.5];if(h<Math.floor(sl[0])||h>sl[1]-.5)return;
@@ -236,8 +238,13 @@ function render(){
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
     {const LG=$("lugar").value=="lag",vv=vm-(!LG&&mid.marea>.5&&vm<need*1.233?1:0),k=catV(vv,need),tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length;
      $("hero").innerHTML=`<div class="hero">${best.enCurso?"🟢 Ideal de "+nomDia(dias[dia])+" · ahora":"Ideal de "+nomDia(dias[dia])}<b>${fmt(c[0].h)} – ${fin(c)}</b><span style="font-size:22px;color:#ffd166">${STARS(k)}</span> ${vm.toFixed(0)} kn${LG||mid.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}</div>`}
-  }else if(prox){$("hero").innerHTML=prox}else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
-    $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${fmt(top.h)}`:""}</div>`}
+  }else if(esHoy&&fsVig.length>=2){const kH=f=>catV(f.v-(!LGv&&f.marea>.5&&f.v<need*1.233?1:0),need),ST=[1,2,3,4,5,3,1],NM=["No sopla","Flojo","Justito","Bueno","Ideal","Pasado","Volando"];
+    let runs=[],cur=null;for(const f of fsVig){const k=kH(f);if(cur&&cur.k==k)cur.c.push(f);else{cur={k,c:[f]};runs.push(cur)}}
+    runs=runs.filter(r=>r.c.length>=2);const mb=runs.reduce((a,r)=>!a||ST[r.k]>ST[a.k]?r:a,null);
+    if(mb&&ST[mb.k]>1){const vv=mb.c.reduce((a,x)=>a+x.v,0)/mb.c.length;$("hero").innerHTML=`<div class="hero">Mejor de ${nomDia(dias[dia])} · tu ${KM2} m<b>${fmt(mb.c[0].h)} – ${fin(mb.c)}</b><span style="font-size:22px;color:#ffd166">${STARS(mb.k)}</span> ${vv.toFixed(0)} kn · ${NM[mb.k]}</div>`}
+    else if(prox)$("hero").innerHTML=prox;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);$("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m necesita ~${need.toFixed(0)} kn${top?` · pico a las ${fmt(top.h)}`:""}</div>`}}
+  else if(prox){$("hero").innerHTML=prox}else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
+    $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m necesita ~${need.toFixed(0)} kn${top?` · pico a las ${fmt(top.h)}`:""}</div>`}
   // Por qué esa ventana
   const lag=$("lugar").value=="lag",av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   let why=[],cmp="";
@@ -270,7 +277,7 @@ function render(){
   {const hoyD=fechaLocal(ahora),hh=ahora.getHours()+ahora.getMinutes()/60,arr=out.filter(x=>x.t.startsWith(hoyD));
    const n=arr.reduce((a,b)=>Math.abs(b.h-hh)<Math.abs(a.h-hh)?b:a,arr[0]);
    if(n&&hh>=(SOL[hoyD]?.[0]??5.5)-.5&&hh<=(SOL[hoyD]?.[1]??18)){const mt=n.marea!=null&&!lag?`<div><span>Marea ahora</span><b>${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
-     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need*.867?"No sopla, cambiá de plan":n.v<need*.9?"Esperá que sople un poco más":n.v<need*1.033?"Vas a andar justito":n.v<need*1.233?"Metete que sopla 🏄":n.v<need*1.367?"Cambiá de tamaño de kite":"Salís volando, usá kite chico"}</b>${n.v<need*.867?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>=need*1.233?"usá uno más chico":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso&&!(n.v>=need*1.033&&n.v<need*1.233)?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
+     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][catV(n.v,need)]}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need*.867?"No sopla, cambiá de plan":n.v<need*.9?"Esperá que sople un poco más":n.v<need*1.033?"Vas a andar justito":n.v<need*1.233?"Metete que sopla 🏄":`<span style="color:#ffd166;font-size:26px;line-height:1.1;display:block">Usá ${EQ} de ${tamIdeal(n.v)} m</span>`}</b>${n.v<need*.867?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>=need*1.233?(n.v<need*1.367?"estás pasado":"salís volando"):tamIdeal(n.v)>KM2?"ideal: "+EQ+" de "+tamIdeal(n.v)+" m · ":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso&&!(n.v>=need*1.033&&n.v<need*1.233)?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
@@ -317,7 +324,7 @@ async function load(){
   }catch(e){console.error(e);$("upd").textContent="No se pudo bajar el pronóstico ("+e.message+")."}
 }
 const KITES={e8xs:[.94,1.65],e8rs:[1,1.55],e8fs:[1.02,1.5],e8ws:[1.05,1.5],e8os:[1.04,1.5],e8cs:[1,1.5],orbit:[.95,1.65],reach:[1,1.55],pulse:[1.05,1.5],carve:[1.02,1.5],evo:[.97,1.6],rebel:[.95,1.65],neo:[1.05,1.5],dice:[1.02,1.55],juice:[.85,1.4],switchblade:[.95,1.6],moto:[1,1.55],drifter:[1.05,1.5],bandit:[1,1.55],breeze:[.88,1.4],xr:[.95,1.65],nexus:[1,1.55],edge:[.93,1.6],enduro:[1,1.55],rpm:[1.02,1.55],pivot:[1,1.55],gen:[1,1.45],
-  // Wing foil (05/12): viento para arrancar ≈ peso×0,94/m² (80 kg: 5 m² desde ~15 kn, 4 m² ~19, 6 m² ~13); factor por modelo
+  // Wing foil (05/12): viento para arrancar ≈ peso×0,94/m (80 kg: 5 m desde ~15 kn, 4 m ~19, 6 m ~13); factor por modelo
   w_slick:[1,1.5],w_unit:[1.02,1.5],w_strike:[1,1.5],w_swing:[1.03,1.45],w_awing:[.97,1.5],w_wasp:[1.02,1.45],w_mantis:[1,1.5],w_nova:[1,1.5],w_mode:[.98,1.5],w_gong:[1.02,1.45],w_adx:[1,1.5],w_e8:[1,1.5],w_gen:[1,1.45]}; // [factor de viento necesario, techo del rango]
 let TIDE=null,WD=null;
 function vientoDias(){const el=document.getElementById("wf");if(!el||!WD)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
