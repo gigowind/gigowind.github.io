@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es"><head><meta charset="utf-8"><script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a4d68"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json"><meta property="og:title" content="GigoWind Forecast"><meta property="og:description" content="Pronóstico de viento para kite y wing"><meta property="og:image" content="https://gigowind.github.io/logo-1024.png"><meta property="og:url" content="https://gigowind.github.io/"><link rel="icon" href="gw-192.png"><link rel="apple-touch-icon" href="gw-apple.png">
@@ -319,7 +319,7 @@ async function load(){
      const dl=R.daily||{},ks=Object.keys(dl),sr=dl[ks.find(k=>k.startsWith("sunrise"))]||[],ss=dl[ks.find(k=>k.startsWith("sunset"))]||[];
      (dl.time||[]).forEach((d,i)=>{const hm=s=>+s.slice(11,13)+s.slice(14,16)/60;if(sr[i]&&ss[i])SOL[d]=[hm(sr[i]),hm(ss[i])]})}
     try{M=(await(await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,sea_level_height_msl&timezone=${encodeURIComponent(SP.tz)}&forecast_days=5`)).json()).hourly;if(!SP.marea)M=null}catch(e){}if(SP.shn){try{M=mareaSHN(await(await fetch("marea_sf.json?d="+new Date().toISOString().slice(0,10))).json())}catch(e){M=null}}
-    $("upd").textContent="Actualizado "+new Date().toLocaleString("es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+    $("upd").textContent="Actualizado "+new Date().toLocaleString(window.LOC||"es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
     render();
   }catch(e){console.error(e);$("upd").textContent="No se pudo bajar el pronóstico ("+e.message+")."}
 }
