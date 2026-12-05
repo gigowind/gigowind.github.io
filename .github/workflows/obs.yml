@@ -1,0 +1,20 @@
+﻿name: obs aeropuerto
+on:
+  schedule: [{cron: "*/30 9-23 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  obs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'EOF'
+          import json, urllib.request, datetime as dt
+          m = json.load(urllib.request.urlopen(urllib.request.Request("https://aviationweather.gov/api/data/metar?ids=SBFZ&hours=3&format=json", headers={"User-Agent": "kite-forecast"})))
+          m = [x for x in m if x.get("wspd") is not None][0]
+          t = dt.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00")) - dt.timedelta(hours=3)
+          json.dump({"hora": t.strftime("%Y-%m-%dT%H:00"), "kn": m["wspd"], "racha": m.get("wgst"), "dir": m.get("wdir")}, open("obs.json", "w"))
+          EOF
+          git config user.name obs-bot; git config user.email noreply@github.com
+          git add obs.json; git diff --cached --quiet || (git commit -m "obs" && git push)
