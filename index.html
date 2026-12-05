@@ -104,8 +104,9 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
   let s;if(!lag&&marea!=null&&marea>.5)v-=1; // marea alta: cuenta como 1 kn menos
   if(v<need-2)s=Math.max(0,(v-need+4)); // 05/12 Martín: fraco
   else if(v<need-1.5)s=2.5;else if(v<need+.5)s=4+(v-need+1.5)/2*1.5; // justito (Martín: 13,5–15,5)
-  else if(v<need*1.1+.5)s=6.5+(v-need-.5)/(need*.1)*3.5; // desde el mínimo ya navega bien; ideal 10 % arriba
-  else if(v<=need*top)s=10;else if(v<=need*(top+.35))s=10-(v-need*top)/(need*.35)*6;else s=2;
+  else if(v<need+3)s=8.5+(v-need-.5)/2.5*1.5; // ideal (Martín: 15,5–18)
+  else if(v<need+5)s=4.5; // pasado (18–20)
+  else s=1.5; // salís volando: kite más chico
   let f=SP.dir(d);
   s*=f;
   if(v>0&&(r-v)/v>.5)s-=1.5;
@@ -225,7 +226,7 @@ function render(){
   {const hoyD=fechaLocal(ahora),hh=ahora.getHours()+ahora.getMinutes()/60,arr=out.filter(x=>x.t.startsWith(hoyD));
    const n=arr.reduce((a,b)=>Math.abs(b.h-hh)<Math.abs(a.h-hh)?b:a,arr[0]);
    if(n&&hh>=(SOL[hoyD]?.[0]??5.5)-.5&&hh<=(SOL[hoyD]?.[1]??18)){const mt=n.marea!=null&&!lag?`<div><span>Marea ahora</span><b>${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
-     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need-2?"Está fraco":n.v<need-1.5?"Esperá que sople un poco más":n.v>need*top?"Mucho viento":n.v<need+.5?"Vas a andar justito":"Podés navegar 🏄"}</b>${n.v<need-2?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>need*top?"bajá de kite":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
+     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need-2?"Está fraco":n.v<need-1.5?"Esperá que sople un poco más":n.v<need+.5?"Vas a andar justito":n.v<need+3?"Ideal 🏄":n.v<need+5?"Estás pasado":"Salís volando, usá kite chico"}</b>${n.v<need-2?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>=need+3?"más chico va mejor":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
