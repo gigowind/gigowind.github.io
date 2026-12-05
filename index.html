@@ -52,15 +52,17 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
+<div id="hero"></div>
 <h2>Ventanas de tiempo</h2>
 <div class="ley"><span style="background:#7d8b96">Fraco</span><span style="background:#ffd166">Justito</span><span style="background:#a7e163">Bueno</span><span style="background:#06d6a0">Ideal</span><span style="background:#c77dff">Pasado</span><span style="background:#ef476f">Volando</span></div>
 <div class="sm" style="margin-bottom:6px">El día cortado en tramos según el viento para tu equipo (marea alta = 1 kn menos) · 🏆 = ideal del día · 💨 viento al inicio→fin del tramo · r = ráfaga · 🌊 marea al inicio→fin · 🌧 lluvia.</div>
 <div id="horas"></div>
+<details class="hxh" open><summary>Viento hora por hora</summary><div id="hxh"></div></details>
 <div id="mareas"></div>
-<div id="hero"></div>
-<div id="why" style="display:none"></div>
+<div id="why"></div>
 
-<details class="hxh"><summary>Viento hora por hora</summary><div id="hxh"></div></details>
+
+
 <div id="cmp"></div>
 <div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
 
@@ -76,6 +78,7 @@ const dirPremia=d=>((d>=40&&d<=100)||(d>=170&&d<=250))?1:(d>100&&d<170)?.8:((d>=
 const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
   lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92,tz:"America/Fortaleza",marea:false,cal:true,dir:dirCumbuco,nombre:"Laguna Cauípe"},
   premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"}};
+const catV=(v,n)=>v<n-2?0:v<n-1.5?1:v<n+.5?2:v<n+1?3:v<n+3.5?4:v<n+5.5?5:6; // Martín 05/12: ideal 16–18 (redondeado), pasado 18,5–20, volando 20+
 const STARS=k=>"★".repeat([1,2,3,4,5,3,1][k])+"☆".repeat(5-[1,2,3,4,5,3,1][k]);
 let LAT,LON,CORR,SP=SPOT.mar,SOL={},OBS=null;
 // "ahora" en la hora del spot (aunque el celu esté en otro país)
@@ -107,8 +110,8 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
   if(v<need-2)s=Math.max(0,(v-need+4)); // 05/12 Martín: fraco
   else if(v<need-1.5)s=2.5;else if(v<need+.5)s=4+(v-need+1.5)/2*1.5; // justito (Martín: 13,5–15,5)
   else if(v<need+1)s=6.5+(v-need-.5)*2; // bueno (Martín: 15,5–16)
-  else if(v<need+3)s=8.5+(v-need-1)/2*1.5; // ideal (16–18)
-  else if(v<need+5)s=4.5; // pasado (18–20)
+  else if(v<need+3.5)s=8.5+(v-need-1)/2.5*1.5; // ideal (16–18)
+  else if(v<need+5.5)s=4.5; // pasado (18,5–20)
   else s=1.5; // salís volando: kite más chico
   let f=SP.dir(d);
   s*=f;
@@ -194,7 +197,7 @@ function render(){
       <div class="warn"><span>Salí del agua</span><b>${despues?fmt(finH):"17:30"}</b>${despues?"cae a "+despues.v.toFixed(0)+" kn":"se va la luz"}</div></div>`;
   }else vto=`<div class="tl"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
-    {const LG=$("lugar").value=="lag",vv=vm-(!LG&&mid.marea>.5?1:0),k=vv<need-2?0:vv<need-1.5?1:vv<need+.5?2:vv<need+1?3:vv<need+3?4:vv<need+5?5:6,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length;
+    {const LG=$("lugar").value=="lag",vv=vm-(!LG&&mid.marea>.5?1:0),k=catV(vv,need),tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length;
      $("hero").innerHTML=`<div class="hero">${best.enCurso?"🟢 Ideal del día · ahora":"Ideal del día"}<b>${fmt(c[0].h)} – ${fin(c)}</b><span style="font-size:22px;color:#ffd166">${STARS(k)}</span> ${vm.toFixed(0)} kn${LG||mid.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}</div>`}
   }else if(prox){$("hero").innerHTML=prox}else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
     $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${fmt(top.h)}`:""}</div>`}
@@ -204,8 +207,8 @@ function render(){
   const ref=best?best.c:fsVig.filter(x=>x.h>=12&&x.h<=16);
   if(ref.length){
     const vm=av(ref.map(x=>x.v)),rm=av(ref.map(x=>x.r)),spm=av(ref.map(x=>x.sp)),dm=ref[ref.length>>1].d;
-    const lo=need,hi=need*top;
-    why.push(vm<lo?`💨 Viento flojo: ${vm.toFixed(0)} kn, tu equipo necesita ${lo.toFixed(0)}`:vm>hi?`💨 Mucho viento: ${vm.toFixed(0)} kn, arriba de tu rango (${hi.toFixed(0)})`:`💨 Viento justo para tu equipo: ${vm.toFixed(0)} kn (rango ${lo.toFixed(0)}–${hi.toFixed(0)})`);
+    const lo=need,hi=need+3.5;
+    {const k=catV(vm,need);why.push(`💨 ${["Viento fraco","Viento flojo","Viento justito","Viento bueno","Viento ideal","Estás pasado","Salís volando"][k]} ${STARS(k)}: ${vm.toFixed(0)} kn (ideal ${(need+1).toFixed(0)}–${(need+3).toFixed(0)} kn para tu equipo)`)}
     {const fd=SP.dir(dm);why.push(fd>=1?`🧭 Dirección ${rumbo(dm)}: side-shore, segura`:fd<=.1?`⚠️ Dirección ${rumbo(dm)}: offshore, peligrosa`:fd>=.8?`🧭 Dirección ${rumbo(dm)}: side-on, buena`:`🧭 Dirección ${rumbo(dm)}: aceptable`)}
     if(!lag&&ref[0].marea!=null){const m=av(ref.map(x=>x.marea)),tr=av(ref.map(x=>x.tend));
       why.push(`🌊 Marea ${m>.8?"alta":m>.3?"media":"baja"} (${m>0?"+":""}${m.toFixed(1)} m) y ${tr<-.05?"bajando: más playa":tr>.05?"subiendo":"estable"}${m>.8?" — poca playa y shore break":""}`);
@@ -230,7 +233,7 @@ function render(){
   {const hoyD=fechaLocal(ahora),hh=ahora.getHours()+ahora.getMinutes()/60,arr=out.filter(x=>x.t.startsWith(hoyD));
    const n=arr.reduce((a,b)=>Math.abs(b.h-hh)<Math.abs(a.h-hh)?b:a,arr[0]);
    if(n&&hh>=(SOL[hoyD]?.[0]??5.5)-.5&&hh<=(SOL[hoyD]?.[1]??18)){const mt=n.marea!=null&&!lag?`<div><span>Marea ahora</span><b>${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
-     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need-2?"Está fraco":n.v<need-1.5?"Esperá que sople un poco más":n.v<need+.5?"Vas a andar justito":n.v<need+3?"Metete que sopla 🏄":n.v<need+5?"Estás pasado":"Salís volando, usá kite chico"}</b>${n.v<need-2?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>=need+3?"más chico va mejor":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
+     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${col(n.sc)}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m²</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need-2?"Está fraco":n.v<need-1.5?"Esperá que sople un poco más":n.v<need+.5?"Vas a andar justito":n.v<need+3.5?"Metete que sopla 🏄":n.v<need+5.5?"Estás pasado":"Salís volando, usá kite chico"}</b>${n.v<need-2?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>=need+3.5?"más chico va mejor":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso?" · mejor "+fmt(best.c[0].h):"")}</div></div><div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="https://www.windguru.cz/map/station/" target="_blank" rel="noopener" style="color:var(--acc)">estaciones Windguru</a></div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
@@ -247,7 +250,7 @@ function render(){
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
   // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
-  const cat=f=>{const v=f.v-(!lag&&f.marea>.5?1:0);return v<need-2?0:v<need-1.5?1:v<need+.5?2:v<need+1?3:v<need+3?4:v<need+5?5:6},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
+  const cat=f=>{const v=f.v-(!lag&&f.marea>.5?1:0);return catV(v,need)},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
   const tk=f=>lag||f.marea==null?"":(f.tend<-.1?"-":f.tend>.1?"+":"=");
   let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k&&u.t==t)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
