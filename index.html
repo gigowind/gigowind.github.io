@@ -106,7 +106,7 @@ $("perfil").addEventListener("change",e=>{const v=e.target.value;
 const rumbo=g=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g/22.5)%16];
 const col=s=>s>=8?"#06d6a0":s>=6?"#a7e163":s>=4?"#ffd166":s>=2?"#f8961e":"#7d8b96";
 function score(v,r,d,ll,sp,marea,need,lag,top){
-  let s;if(!lag&&marea!=null&&marea>.5)v-=1; // marea alta: cuenta como 1 kn menos
+  let s;if(!lag&&marea!=null&&marea>.5&&v<need+3.5)v-=1; // marea alta: 1 kn menos solo abajo (no convierte un pasado en ideal)
   if(v<need-2)s=Math.max(0,(v-need+4)); // 05/12 Martín: fraco
   else if(v<need-1.5)s=2.5;else if(v<need+.5)s=4+(v-need+1.5)/2*1.5; // justito (Martín: 13,5–15,5)
   else if(v<need+1)s=6.5+(v-need-.5)*2; // bueno (Martín: 15,5–16)
@@ -197,7 +197,7 @@ function render(){
       <div class="warn"><span>Salí del agua</span><b>${despues?fmt(finH):"17:30"}</b>${despues?"cae a "+despues.v.toFixed(0)+" kn":"se va la luz"}</div></div>`;
   }else vto=`<div class="tl"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   if(best){const c=best.c,vm=c.reduce((a,b)=>a+b.v,0)/c.length,mid=c[c.length>>1];
-    {const LG=$("lugar").value=="lag",vv=vm-(!LG&&mid.marea>.5?1:0),k=catV(vv,need),tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length;
+    {const LG=$("lugar").value=="lag",vv=vm-(!LG&&mid.marea>.5&&vm<need+3.5?1:0),k=catV(vv,need),tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length;
      $("hero").innerHTML=`<div class="hero">${best.enCurso?"🟢 Ideal del día · ahora":"Ideal del día"}<b>${fmt(c[0].h)} – ${fin(c)}</b><span style="font-size:22px;color:#ffd166">${STARS(k)}</span> ${vm.toFixed(0)} kn${LG||mid.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}</div>`}
   }else if(prox){$("hero").innerHTML=prox}else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);
     $("hero").innerHTML=`<div class="hero no">Sin ventana buena<b>${top?top.v.toFixed(0):"-"} kn máx</b>tu ${$("kite").value} m² necesita ~${need.toFixed(0)} kn${top?` · pico a las ${fmt(top.h)}`:""}</div>`}
@@ -250,7 +250,7 @@ function render(){
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
   // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
-  const cat=f=>{const v=f.v-(!lag&&f.marea>.5?1:0);return catV(v,need)},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
+  const cat=f=>{const v=f.v-(!lag&&f.marea>.5&&f.v<need+3.5?1:0);return catV(v,need)},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
   const tk=f=>lag||f.marea==null?"":(f.tend<-.1?"-":f.tend>.1?"+":"=");
   let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k&&u.t==t)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
