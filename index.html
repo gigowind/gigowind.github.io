@@ -255,12 +255,12 @@ function render(){
   let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
   for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
-  for(const g of seg){const c=g.c,m=c.reduce((a,x)=>a+(x.marea??0),0)/c.length;g.k=cat({v:c.reduce((a,x)=>a+x.v,0)/c.length,marea:c[0].marea==null?null:m})} // la etiqueta sale del promedio del tramo, el mismo número que se muestra
+  for(const g of seg){const c=g.c,m=c.reduce((a,x)=>a+(x.marea??0),0)/c.length;const vv=c.reduce((a,x)=>a+x.v,0)/c.length;g.k=cat({v:vv,marea:c[0].marea==null?null:m});g.ma=!lag&&c[0].marea!=null&&m>.5&&vv<need+3.5} // la etiqueta sale del promedio del tramo, el mismo número que se muestra
   $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
       pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${NOM[g.k]} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}`})()}</div><div class="nota"><i style="width:${Math.max(6,(g.k+1)/7*100)}%;background:${CC[g.k]}"></i></div>
+      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${NOM[g.k]} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")+(g.ma?" alta (−1 kn)":"")}`})()}</div><div class="nota"><i style="width:${Math.max(6,(g.k+1)/7*100)}%;background:${CC[g.k]}"></i></div>
       <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
