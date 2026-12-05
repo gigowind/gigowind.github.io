@@ -1,2 +1,2 @@
-{"name":"GigoWind Forecast","short_name":"GigoWind","start_url":".","display":"standalone","background_color":"#062c3d","theme_color":"#0a4d68","icons":[{"src":"gw2-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"gw2-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"GigoWind Forecast","short_name":"GigoWind","start_url":".","display":"standalone","background_color":"#062c3d","theme_color":"#0a4d68","icons":[{"src":"gw3-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"gw3-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
 
