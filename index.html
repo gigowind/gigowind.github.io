@@ -72,7 +72,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 // Cada spot: zona horaria, si tiene marea que importe, si usa la calibración de Fortaleza y cómo le pega cada dirección
 const dirCumbuco=d=>(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?.5:.1;
 const dirPremia=d=>((d>=40&&d<=100)||(d>=170&&d<=250))?1:(d>100&&d<170)?.8:((d>=20&&d<40)||(d>250&&d<=280))?.5:.1; // costa mira al SE: tramontana/mestral = offshore
-const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
+const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.08,tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
   lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92,tz:"America/Fortaleza",marea:false,cal:true,dir:dirCumbuco,nombre:"Laguna Cauípe"},
   premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"}};
 let LAT,LON,CORR,SP=SPOT.mar,SOL={};
