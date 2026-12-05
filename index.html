@@ -88,7 +88,8 @@ const CAMPOS=["peso","kite","modelo","lineas","lugar","kmin","kmax"];
 let PERF={"Mi perfil":{peso:75,kite:12,modelo:"gen",lineas:24,lugar:"mar",v2:1}},ACT="Mi perfil";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
 // Ajuste de Martín (04/12): arranca con 13 kn y líneas de 25 m, aunque tenga datos viejos guardados
-if(PERF["Martín"]&&!PERF["Martín"].v2){Object.assign(PERF["Martín"],{kmin:13,lineas:25,v2:1});try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}}
+// 05/12: con 14 kn (16 h del 04/12) le dio justo para ir y volver: navegable desde 15
+if(PERF["Martín"]&&!PERF["Martín"].v3){Object.assign(PERF["Martín"],{kmin:15,lineas:25,v2:1,v3:1});try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}}
 const guardar=()=>{PERF[ACT]={...PERF[ACT],...Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]))};try{localStorage.setItem("k_perfiles",JSON.stringify(PERF));localStorage.setItem("k_activo",ACT)}catch(e){}};
 const pintarPerfiles=()=>{$("perfil").innerHTML=Object.keys(PERF).map(n=>`<option ${n==ACT?"selected":""}>${n.replace(/</g,"")}</option>`).join("")+`<option value="__nuevo">＋ Nuevo usuario…</option>`+(Object.keys(PERF).length>1?`<option value="__borrar">✕ Borrar ${ACT.replace(/</g,"")}</option>`:"");for(const k of CAMPOS)if(PERF[ACT]?.[k]!=null)$(k).value=PERF[ACT][k]};
 pintarPerfiles();
@@ -128,7 +129,7 @@ function calc(){
     let W=0,v=0,r=0,s=0,c=0,ll=0;const vs=[],pm={};
     for(let[k,[n,w]]of Object.entries(MOD)){
       const a=H["wind_speed_10m_"+k]?.[i];if(a==null)continue;
-      const cm=SP.cal?CAL?.modelos?.[n]:null,fx=cm?cm.factor*SPOT[$("lugar").value].rel:CORR;if(cm)w=cm.peso;
+      const cm=SP.cal?CAL?.modelos?.[n]:null,fx=cm?(h<12?cm.f_man??cm.factor:cm.f_tar??cm.factor)*SPOT[$("lugar").value].rel:CORR;if(cm)w=cm.peso;
       const aa=a*fx,rr=(H["wind_gusts_10m_"+k]?.[i]??a)*fx,dd=H["wind_direction_10m_"+k]?.[i]??90;
       W+=w;v+=aa*w;r+=rr*w;ll+=(H["precipitation_"+k]?.[i]||0)*w;
       s+=Math.sin(dd*Math.PI/180)*w;c+=Math.cos(dd*Math.PI/180)*w;vs.push(aa);pm[n]=aa;
