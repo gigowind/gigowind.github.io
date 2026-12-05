@@ -52,13 +52,14 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
+<h2>Ventanas de tiempo</h2>
+<div class="ley"><span style="background:#7d8b96">Fraco</span><span style="background:#ffd166">Justito</span><span style="background:#a7e163">Bueno</span><span style="background:#06d6a0">Ideal</span><span style="background:#c77dff">Pasado</span><span style="background:#ef476f">Volando</span></div>
+<div class="sm" style="margin-bottom:6px">El día cortado en tramos según el viento para tu equipo (marea alta = 1 kn menos) · ★ = mejor momento · 💨 viento al inicio→fin del tramo · r = ráfaga · 🌊 marea al inicio→fin · 🌧 lluvia.</div>
+<div id="horas"></div>
 <div id="mareas"></div>
 <div id="hero"></div>
 <div id="why"></div>
-<h2>Ventanas de tiempo</h2>
-<div class="ley"><span style="background:#06d6a0">8–10 Ideal</span><span style="background:#a7e163">6–8 Bueno</span><span style="background:#ffd166">4–6 Justo</span><span style="background:#f8961e">2–4 Flojo</span><span style="background:#7d8b96">0–2 No da</span></div>
-<div class="sm" style="margin-bottom:6px">El día cortado en tramos según la calidad (no por hora redonda). Color = nota de 0 a 10 para tu equipo · ★ = mejor momento · 💨 viento al inicio→fin del tramo · r = ráfaga · 🌊 marea al inicio→fin · 🌧 lluvia.</div>
-<div id="horas"></div>
+
 <details class="hxh"><summary>Viento hora por hora</summary><div id="hxh"></div></details>
 <div id="cmp"></div>
 <div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
@@ -104,7 +105,8 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
   let s;if(!lag&&marea!=null&&marea>.5)v-=1; // marea alta: cuenta como 1 kn menos
   if(v<need-2)s=Math.max(0,(v-need+4)); // 05/12 Martín: fraco
   else if(v<need-1.5)s=2.5;else if(v<need+.5)s=4+(v-need+1.5)/2*1.5; // justito (Martín: 13,5–15,5)
-  else if(v<need+3)s=8.5+(v-need-.5)/2.5*1.5; // ideal (Martín: 15,5–18)
+  else if(v<need+1)s=6.5+(v-need-.5)*2; // bueno (Martín: 15,5–16)
+  else if(v<need+3)s=8.5+(v-need-1)/2*1.5; // ideal (16–18)
   else if(v<need+5)s=4.5; // pasado (18–20)
   else s=1.5; // salís volando: kite más chico
   let f=SP.dir(d);
@@ -243,16 +245,16 @@ function render(){
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">±${f.sp.toFixed(0)} kn</div></div>
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
   // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
-  const cat=s=>s>=8?4:s>=6?3:s>=4?2:s>=2?1:0,NOM=["No da","Flojo","Justo","Bueno","Ideal"];
+  const cat=f=>{const v=f.v-(!lag&&f.marea>.5?1:0);return v<need-2?0:v<need-1.5?1:v<need+.5?2:v<need+1?3:v<need+3?4:v<need+5?5:6},NOM=["Fraco","Flojo, esperá","Justito","Bueno","Ideal","Pasado","Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
   const tk=f=>lag||f.marea==null?"":(f.tend<-.1?"-":f.tend>.1?"+":"=");
-  let seg=[];for(const f of fs){const k=cat(f.sc),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k&&u.t==t)u.c.push(f);else seg.push({k,t,c:[f]})}
+  let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k&&u.t==t)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
   for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k&&seg[i].t==seg[i-1].t){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
   $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
       pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="lbl" style="color:${col(sc)}">${(()=>{const ws=Math.max(...c.map(x=>score(x.v,x.r,x.d,x.ll,x.sp,null,need,lag,top)));const mareaMala=!lag&&ws-sc>=1.5;const m=av(c.map(x=>x.marea??0)),tr=av(c.map(x=>x.tend||0));return`Viento ${NOM[cat(ws)].toLowerCase()}${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}`})()}${esBest?" ★":""}</div><div class="nota"><i style="width:${Math.max(6,sc*10)}%;background:${col(sc)}"></i></div>
+      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${NOM[g.k]}${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}`})()}${esBest?" ★":""}</div><div class="nota"><i style="width:${Math.max(6,(g.k+1)/7*100)}%;background:${CC[g.k]}"></i></div>
       <div class="kn">${a.v.toFixed(0)}${Math.abs(z.v-a.v)>=1?"→"+z.v.toFixed(0):""}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
