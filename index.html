@@ -170,6 +170,7 @@ if(PERF["Mi perfil"]&&Object.keys(PERF).length>1){delete PERF["Mi perfil"];if(!P
 // 05/12: con 14 kn (16 h del 04/12) le dio justo para ir y volver: navegable desde 15
 if(PERF["Martín"]&&!PERF["Martín"].kref){PERF["Martín"].kref=12;try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}} // sus 15 kn son con el 12 m
 for(const n in PERF)if(PERF[n].kmin&&!PERF[n].kref)PERF[n].kref=PERF[n].kite;
+if(PERF["Martín"]&&!PERF["Martín"].v4){Object.assign(PERF["Martín"],{kmin:13,kref:12,v4:1,v3:1});try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}}
 if(PERF["Martín"]&&!PERF["Martín"].v3){Object.assign(PERF["Martín"],{kmin:15,lineas:25,v2:1,v3:1});try{localStorage.setItem("k_perfiles",JSON.stringify(PERF))}catch(e){}}
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfjUpFQ57eJVzKBVtaFNIEl02mm8w5xOiK_GQm744A0SK0lHg/formResponse";
 const DEV=(()=>{try{let d=localStorage.getItem("k_dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("k_dev",d)}return d}catch(e){return"?"}})();
@@ -212,11 +213,12 @@ function calc(){
   if(!WING&&$("eq").value=="foil")need*=.62; // kite foil: arranca con ~40 % menos viento que el twin tip
   // Rango personal: si el usuario cargó con cuánto arranca / anda sobrado, manda eso
   const kmin=+$("kmin").value,kmax=+$("kmax").value;
-  const kref=+(PERF[ACT]?.kref)||kite,esc=kref/kite; // ej.: arranca con 15 kn en 12 m → en 9 m necesita 20
-  if(kmin>0)need=kmin*esc;if(kmax*esc>need)top=kmax*esc/need;else if(kmin>0)top=km[1];
-  const TAMS=WING?[2,2.5,3,3.5,4,4.5,5,5.5,6,7]:[6,7,8,10,12,14,17]; // kites: de 2 en 2 (12/10/8), 7/6 para livianos
+  const kref=+(PERF[ACT]?.kref)||kite,esc=Math.sqrt(kref/kite); // fuerza ∝ m² × viento²: arranca con 13 kn en 12 m → en 9 m necesita 15
+  if(kmin>0)need=kmin*esc/.9; // «arranco con» = donde empezás a andar (justito); 13 kn en 12 m → ideal 15,5–18, pasado 18–20, volando 20+
+  if(kmax*esc>need)top=kmax*esc/need;else if(kmin>0)top=km[1];
+  const TAMS=[...new Set([...(WING?[2,2.5,3,3.5,4,4.5,5,5.5,6,7]:[6,7,8,10,12]),kite,+(PERF[ACT]?.kref)||kite])].sort((a,b)=>a-b); // + los kites del usuario (el cargado y el de referencia) // kites: de 2 en 2 (12/10/8), 7/6 para livianos
   window.EQ=WING?"wing":"kite";window.KM2=kite;window.TAMS=TAMS;
-  window.tamIdeal=v=>{const r=need*kite*1.15/Math.max(v,1),RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0};let best=null;for(const s of TAMS){const q=RK[catV(v,need*kite/s)]*100-Math.abs(s-r);if(!best||q>best.q)best={s,q}}return best.s};
+  window.catTam=(v,s)=>catV(v,need*Math.sqrt(kite/s));window.needTam=s=>need*Math.sqrt(kite/s);window.tamIdeal=v=>{const r=kite*Math.pow(need*1.15/Math.max(v,1),2),RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0};if(RK[catV(v,need)]>=4)return kite;/* si con tu kite andás bien, es ese */let best=null;for(const s of TAMS){const q=RK[catV(v,need*Math.sqrt(kite/s))]*100+(s==kite||s==+(PERF[ACT]?.kref)?.5:0)+s/100 /* empate: primero tus kites, después el más grande (aguanta los pozos) */;if(!best||q>best.q)best={s,q}}return best.s};
   const out=[];
   H.time.forEach((t,i)=>{
     const h=+t.slice(11,13),sl=SOL[t.slice(0,10)]||[6,17.5];if(h<Math.floor(sl[0])||h>sl[1]-.5)return;
@@ -289,15 +291,14 @@ function render(){
       <div class="warn"><span>Salí del agua</span><b>${despues?fmt(finH):"17:30"}</b>${despues?"cae a "+despues.v.toFixed(0)+" kn":"se va la luz"}</div></div>`;
   }else vto=`<div class="tl"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   // CARTEL: el mejor momento del día para navegar y con qué tamaño (según peso y viento, no según el kite cargado)
-  const RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0},vT=f=>f.v-(!LGv&&f.marea>.5?1:0),recT=f=>{const v=vT(f),r0=need*KM2*1.15/Math.max(v,1);let best=null;
-    for(const s of TAMS){const k=catV(v,need*KM2/s),q=RK[k]*100-Math.abs(s-r0);if(!best||q>best.q)best={s,k,q}}return best};
+  const RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0},vT=f=>f.v-(!LGv&&f.marea>.5?1:0),recT=f=>{const v=vT(f),s=tamIdeal(v);return{s,k:catTam(v,s)}}; // mismo tamaño que «Viento ahora» y las ventanas
   const mejorDe=arr=>{let runs=[],cur=null;for(const f of arr){const r=recT(f),okk=r.k>=2&&r.k<=5;
       if(okk&&cur&&cur.s==r.s)cur.c.push(f);else{cur=okk?{s:r.s,c:[f]}:null;if(cur)runs.push(cur)}}
     runs=runs.filter(r=>r.c.length>=2);for(const r of runs)r.val=r.c.reduce((a,f)=>a+[0,0,.8,1.5,2,1][recT(f).k],0);
     return runs.reduce((a,r)=>!a||r.val>a.val?r:a,null)};
   const cartel=(r,d,enCurso)=>{const c=r.c,vm=c.reduce((a,x)=>a+x.v,0)/c.length,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length,
       pk=picos.find(p=>p.t.startsWith(d)&&p.h>=c[0].h&&p.h<=c[c.length-1].h+.17);
-    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 ${EQ=="wing"?"Wing":"Kite"} ${r.s} m</div>${vm.toFixed(0)} kn${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}</div>`};
+    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 ${r.s>KM2?(EQ=="wing"?"Wing":"Kite")+" más grande":r.s<KM2?(EQ=="wing"?"Wing":"Kite")+" más chico ("+r.s+" m)":(EQ=="wing"?"Wing":"Kite")+" "+r.s+" m"}</div>${vm.toFixed(0)} kn${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
   {const r=mejorDe(fsVig);
    if(r)$("hero").innerHTML=cartel(r,dias[dia],esHoy&&r.c[0].h<=hHoy);
    else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const r2=mejorDe(out.filter(x=>x.t.startsWith(d)));if(r2){h=cartel(r2,d,false);break}}
@@ -334,7 +335,12 @@ function render(){
   {const hoyD=fechaLocal(ahora),hh=ahora.getHours()+ahora.getMinutes()/60,arr=out.filter(x=>x.t.startsWith(hoyD));
    const n=arr.reduce((a,b)=>Math.abs(b.h-hh)<Math.abs(a.h-hh)?b:a,arr[0]);
    if(n&&hh>=(SOL[hoyD]?.[0]??5.5)-.5&&hh<=(SOL[hoyD]?.[1]??18)){const mt=n.marea!=null&&!lag?`<div><span>Marea ahora</span><b>${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
-     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][catV(n.v,need)]}">${n.v.toFixed(0)}<small> kn</small></b>ráf. ${n.r.toFixed(0)} · ${rumbo(n.d)} <span class="arr" style="transform:rotate(${(n.d+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Para tu ${$("kite").value} m</span><b style="font-size:clamp(17px,5vw,22px);white-space:normal;line-height:1.15">${n.v<need*.867?"No sopla, cambiá de plan":n.v<need*.9?"Esperá que sople un poco más":n.v<need*1.033?"Vas a andar justito":n.v<need*1.233?"Metete que sopla 🏄":`<span style="color:#ffd166;font-size:26px;line-height:1.1;display:block">🏄 Usá ${EQ} de ${tamIdeal(n.v)} m</span>`}</b>${n.v<need*.867?"necesitás "+need.toFixed(0)+" kn":n.v<need?"faltan "+(need-n.v).toFixed(0)+" kn":n.v>=need*1.233?(n.v<need*1.367?"estás pasado":"salís volando"):tamIdeal(n.v)>KM2?"ideal: "+EQ+" de "+tamIdeal(n.v)+" m · ":(!lag&&n.marea>.5?"marea alta":"")+(esHoy&&best&&!best.enCurso&&!(n.v>=need*1.033&&n.v<need*1.233)?" · mejor "+fmt(best.c[0].h):"")}</div></div>${(()=>{const O=SP.obs&&OBS?(OBS[SP.obs]||(SP.obs=="SBFZ"&&OBS.hora?OBS:null)):null;if(!O?.hora||!O.hora.startsWith(hoyD))return"";const km={SBFZ:5,SBJE:2,MMUN:3,LEBL:1}[SP.obs],mi=Math.max(0,Math.round((hh-(+O.hora.slice(11,13)))*60)),v=O.kn*SP.rel;return`<div class="real"><span>📡 Medición real actualizada ${O.hora.slice(11,16)}</span><b>${v.toFixed(0)}<small> kn</small></b>${O.racha?"ráf. "+(O.racha*SP.rel).toFixed(0)+" · ":""}${O.dir!=null&&typeof O.dir=="number"?rumbo(O.dir):""}<div class="sm">Medida de hace ${mi<60?mi+" min":Math.floor(mi/60)+" h "+(mi%60)+" min"}. Se actualiza una vez por hora.</div></div>`})()}<div class="sm" style="margin:-4px 0 8px">Estimado por los modelos calibrados para las ${fmt(hh)}, no medido. Medición en vivo: <a href="${SP.vivo?.[0]||"https://www.windguru.cz/map/station/"}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo?.[1]||"estaciones Windguru"}</a></div>`}
+     // Viento ahora: la media hora siguiente a la medición real se usa esa; después, el pronóstico calibrado. Un solo tamaño: el recomendado.
+     const O=SP.obs&&OBS?(OBS[SP.obs]||(SP.obs=="SBFZ"&&OBS.hora?OBS:null)):null,oh=O?.hora?.startsWith(hoyD)?O.hora.slice(11,16):null,
+       mi=oh?Math.round((hh-(+oh.slice(0,2)))*60):999,real=mi>=0&&mi<=30,
+       V=real?O.kn*SP.rel:n.v,R=real?(O.racha?O.racha*SP.rel:V*n.r/Math.max(n.v,1)):n.r,D=real&&typeof O.dir=="number"?O.dir:n.d,
+       Vt=V-(!lag&&n.marea>.5?1:0),ts=tamIdeal(Vt),cv=catTam(Vt,ts),EQN=EQ=="wing"?"Wing":"Kite";
+     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b>ráf. ${R.toFixed(0)} · ${rumbo(D)} <span class="arr" style="transform:rotate(${(D+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Kite recomendado</span><b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#ffd166">${cv<=1?"Viento flojo (usá tu kite más grande)":ts>KM2?`🏄 ${EQN} más grande`:ts<KM2?`🏄 ${EQN} más chico`:`🏄 ${EQN} ${ts} m`}</b>${cv<=1?"":ts==KM2?`Andá a navegar con tu ${KM2}`:ts<KM2?`ideal ${ts} m`:"Metete que sopla"}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
@@ -357,12 +363,12 @@ function render(){
   let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k)u.c.push(f);else seg.push({k,t,c:[f]})}
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
   for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
-  for(const g of seg){const c=g.c,m=c.reduce((a,x)=>a+(x.marea??0),0)/c.length;const vv=c.reduce((a,x)=>a+x.v,0)/c.length;g.k=cat({v:vv,marea:c[0].marea==null?null:m});g.ma=!lag&&c[0].marea!=null&&m>.5&&vv<need*1.233} // la etiqueta sale del promedio del tramo, el mismo número que se muestra
+  for(const g of seg){const c=g.c,m=c.reduce((a,x)=>a+(x.marea??0),0)/c.length;const vv=c.reduce((a,x)=>a+x.v,0)/c.length;g.k=cat({v:vv,marea:c[0].marea==null?null:m});g.vv=vv-(!lag&&c[0].marea!=null&&m>.5?1:0);g.ma=!lag&&c[0].marea!=null&&m>.5&&vv<need*1.233} // la etiqueta sale del promedio del tramo, el mismo número que se muestra
   $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
       pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${NOM[g.k]} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${(()=>{const pk=lag?null:picos.find(p=>p.t.startsWith(dias[dia])&&p.h>=a.h&&p.h<=z.h+.17);return pk?` · <b style="color:#4cc9f0">🌊 Pico de marea alta ${fmt(pk.h)}</b>`:""})()}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${CC[g.k]}"></i></div>
+      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${(()=>{const t=tamIdeal(g.vv);return t!=KM2&&[2,3,4].includes(catTam(g.vv,t))?(t>KM2?"🏄 Pedí "+EQ+" más grande":"🏄 Bajá a "+EQ+" más chico ("+t+" m)"):g.k<=1?"Viento flojo (usá tu kite más grande)":NOM[g.k]})()} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${(()=>{const pk=lag?null:picos.find(p=>p.t.startsWith(dias[dia])&&p.h>=a.h&&p.h<=z.h+.17);return pk?` · <b style="color:#4cc9f0">🌊 Pico de marea alta ${fmt(pk.h)}</b>`:""})()}${(()=>{const ss=SOL[dias[dia]]?.[1];return ss&&z.h+1/6>=ss-.5?` · <b style="color:#ff9e57">🌇 Salí antes del sunset ${fmt(ss)}</b>`:""})()}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${CC[g.k]}"></i></div>
       <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
