@@ -291,17 +291,17 @@ function render(){
       <div class="warn"><span>Salí del agua</span><b>${despues?fmt(finH):"17:30"}</b>${despues?"cae a "+despues.v.toFixed(0)+" kn":"se va la luz"}</div></div>`;
   }else vto=`<div class="tl"><div><span>Viento para tu equipo</span><b>No entra</b>necesitás ${need.toFixed(0)} kn</div></div>`;
   // CARTEL: el mejor momento del día para navegar y con qué tamaño (según peso y viento, no según el kite cargado)
-  const RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0},vT=f=>f.v-(!LGv&&f.marea>.5?1:0),recT=f=>{const v=vT(f),s=tamIdeal(v);return{s,k:catTam(v,s)}}; // mismo tamaño que «Viento ahora» y las ventanas
-  const mejorDe=arr=>{let runs=[],cur=null;for(const f of arr){const r=recT(f),okk=r.k>=2&&r.k<=5;
+  const RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0},vT=f=>f.v-(!LGv&&f.marea>.5?1:0),recR=f=>{const v=vT(f),s=tamIdeal(v);return{s,k:catTam(v,s)}},recM=f=>({s:KM2,k:catV(vT(f),need)}); // Martín 06/12: el cartel va con TU kite; otro tamaño solo si con el tuyo no hay horario
+  const mejorDe=(arr,recT=recM)=>{let runs=[],cur=null;for(const f of arr){const r=recT(f),okk=r.k>=2&&r.k<=(recT===recM?4:5);
       if(okk&&cur&&cur.s==r.s)cur.c.push(f);else{cur=okk?{s:r.s,c:[f]}:null;if(cur)runs.push(cur)}}
     runs=runs.filter(r=>r.c.length>=2);for(const r of runs)r.val=r.c.reduce((a,f)=>a+[0,0,.8,1.5,2,1][recT(f).k],0);
     return runs.reduce((a,r)=>!a||r.val>a.val?r:a,null)};
   const cartel=(r,d,enCurso)=>{const c=r.c,vm=c.reduce((a,x)=>a+x.v,0)/c.length,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length,
       pk=picos.find(p=>p.t.startsWith(d)&&p.h>=c[0].h&&p.h<=c[c.length-1].h+.17);
-    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 ${r.s>KM2?(EQ=="wing"?"Wing":"Kite")+" más grande":r.s<KM2?(EQ=="wing"?"Wing":"Kite")+" más chico ("+r.s+" m)":(EQ=="wing"?"Wing":"Kite")+" "+r.s+" m"}</div>${vm.toFixed(0)} kn${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
-  {const r=mejorDe(fsVig);
+    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 ${r.s>KM2?"Cambiá a "+EQ+" más grande ("+r.s+" m)":r.s<KM2?"Cambiá a "+EQ+" más chico ("+r.s+" m)":"Con tu "+EQ+" de "+r.s+" m"}</div>${vm.toFixed(0)} kn${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
+  {const r=mejorDe(fsVig)||mejorDe(fsVig,recR);
    if(r)$("hero").innerHTML=cartel(r,dias[dia],esHoy&&r.c[0].h<=hHoy);
-   else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const r2=mejorDe(out.filter(x=>x.t.startsWith(d)));if(r2){h=cartel(r2,d,false);break}}
+   else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const fd=out.filter(x=>x.t.startsWith(d)),r2=mejorDe(fd)||mejorDe(fd,recR);if(r2){h=cartel(r2,d,false);break}}
      if(h)$("hero").innerHTML=h;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);$("hero").innerHTML=`<div class="hero no">No sopla para navegar<b>${top?top.v.toFixed(0):"-"} kn máx</b>${top?`pico a las ${fmt(top.h)}`:""}</div>`}}}
   // Por qué esa ventana
   const lag=$("lugar").value=="lag",av=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -340,7 +340,11 @@ function render(){
        mi=oh?Math.round((hh-(+oh.slice(0,2)))*60):999,real=mi>=0&&mi<=30,
        V=real?O.kn*SP.rel:n.v,R=real?(O.racha?O.racha*SP.rel:V*n.r/Math.max(n.v,1)):n.r,D=real&&typeof O.dir=="number"?O.dir:n.d,
        Vt=V-(!lag&&n.marea>.5?1:0),ts=tamIdeal(Vt),cv=catTam(Vt,ts),EQN=EQ=="wing"?"Wing":"Kite";
-     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b>ráf. ${R.toFixed(0)} · ${rumbo(D)} <span class="arr" style="transform:rotate(${(D+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Kite recomendado</span><b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#ffd166">${cv<=1?"Viento flojo (usá tu kite más grande)":ts>KM2?`🏄 ${EQN} más grande`:ts<KM2?`🏄 ${EQN} más chico`:`🏄 ${EQN} ${ts} m`}</b>${cv<=1?"":ts==KM2?`Andá a navegar con tu ${KM2}`:ts<KM2?`ideal ${ts} m`:"Metete que sopla"}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
+     $("ahora").innerHTML=`<div class="now"><div><span>Viento ahora</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b>ráf. ${R.toFixed(0)} · ${rumbo(D)} <span class="arr" style="transform:rotate(${(D+180).toFixed(0)}deg)">↑</span></div>${mt}<div><span>Tu ${EQ} de ${KM2} m</span>${(()=>{const cm=catV(Vt,need),otro=ts!=KM2&&catTam(Vt,ts)>=2&&catTam(Vt,ts)<=4;
+       return cm>=2&&cm<=4?`<b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#06d6a0">🏄 Andá con tu ${KM2} m</b>${["","","Justito","Bueno","Ideal"][cm]}`
+       :otro?`<b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#ffd166">🏄 Cambiá a ${ts} m</b>${cm>=5?"con tu "+KM2+" m estás pasado":"con tu "+KM2+" m no alcanza"}`
+       :cm<=1?`<b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#ffd166">Viento flojo</b>necesitás ${need.toFixed(0)} kn`
+       :`<b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#ef476f">Mucho viento</b>usá tu ${EQ} más chico`})()}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
@@ -364,11 +368,17 @@ function render(){
   for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
   for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
   for(const g of seg){const c=g.c,m=c.reduce((a,x)=>a+(x.marea??0),0)/c.length;const vv=c.reduce((a,x)=>a+x.v,0)/c.length;g.k=cat({v:vv,marea:c[0].marea==null?null:m});g.vv=vv-(!lag&&c[0].marea!=null&&m>.5?1:0);g.ma=!lag&&c[0].marea!=null&&m>.5&&vv<need*1.233} // la etiqueta sale del promedio del tramo, el mismo número que se muestra
+  // Cartel = los mismos tramos de abajo (Martín 06/12: siempre la misma recomendación). Primero con tu kite; si no hay, el tamaño que piden los tramos.
+  {const vig=seg.filter(g=>!(esHoy&&g.c[g.c.length-1].h<hHoy)),tamG=g=>{const t=tamIdeal(g.vv);return![2,3,4].includes(g.k)&&t!=KM2&&[2,3,4].includes(catTam(g.vv,t))?t:[2,3,4].includes(g.k)?KM2:0},
+     W5={2:.8,3:1.5,4:2};let mej=null;
+   for(let i=0;i<vig.length;i++){const t=tamG(vig[i]);if(!t)continue;let j=i,val=0,c=[];while(j<vig.length&&tamG(vig[j])==t){const g=vig[j],k=t==KM2?g.k:catTam(g.vv,t);const cc=esHoy?g.c.filter(x=>x.h>=hHoy):g.c;val+=(W5[k]||0)*cc.length;c.push(...cc);j++}
+     const r={s:t,c,val:val*(t==KM2?10:1)};if(c.length>=2&&(!mej||r.val>mej.val))mej=r;i=j-1}
+   if(mej)$("hero").innerHTML=cartel(mej,dias[dia],esHoy&&mej.c[0].h<=hHoy+1/6)}
   $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
       pasado=esHoy&&z.h<hHoy,esBest=best&&c.some(x=>best.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${(()=>{const t=tamIdeal(g.vv);return t!=KM2&&[2,3,4].includes(catTam(g.vv,t))?(t>KM2?"🏄 Pedí "+EQ+" más grande":"🏄 Bajá a "+EQ+" más chico ("+t+" m)"):g.k<=1?"Viento flojo (usá tu kite más grande)":NOM[g.k]})()} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${(()=>{const pk=lag?null:picos.find(p=>p.t.startsWith(dias[dia])&&p.h>=a.h&&p.h<=z.h+.17);return pk?` · <b style="color:#4cc9f0">🌊 Pico de marea alta ${fmt(pk.h)}</b>`:""})()}${(()=>{const ss=SOL[dias[dia]]?.[1];return ss&&z.h+1/6>=ss-.5?` · <b style="color:#ff9e57">🌇 Salí antes del sunset ${fmt(ss)}</b>`:""})()}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${CC[g.k]}"></i></div>
+      <div class="lbl" style="color:${CC[g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${(()=>{const t=tamIdeal(g.vv);return ![2,3,4].includes(g.k)&&t!=KM2&&[2,3,4].includes(catTam(g.vv,t))?"🏄 Cambiá a "+t+" m":g.k<=1?"Viento flojo (usá tu kite más grande)":NOM[g.k]})()} <span style="color:#ffd166">${STARS(g.k)}</span>${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${(()=>{const pk=lag?null:picos.find(p=>p.t.startsWith(dias[dia])&&p.h>=a.h&&p.h<=z.h+.17);return pk?` · <b style="color:#4cc9f0">🌊 Pico de marea alta ${fmt(pk.h)}</b>`:""})()}${(()=>{const ss=SOL[dias[dia]]?.[1];return ss&&z.h+1/6>=ss-.5?` · <b style="color:#ff9e57">🌇 Salí antes del sunset ${fmt(ss)}</b>`:""})()}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${CC[g.k]}"></i></div>
       <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
 }
 async function load(){
@@ -451,17 +461,28 @@ load();
   $i("inst").style.display="flex";if(inst)$i("bInst").style.display="none";
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
   addEventListener("appinstalled",()=>{$i("bInst").style.display="none"});
-  const guia=h=>{$i("gTxt").innerHTML=h;$i("guia").style.display="flex"};
+  // Detecta el celu y guía para ese (Martín 06/12): iPhone, Samsung, Android o dentro de WhatsApp/Instagram
+  const DISP=ios?"iPhone":sam?"Samsung":/Android/.test(ua)?"Android":"";
+  const guia=h=>{$i("gTxt").innerHTML=(DISP?`<p class="sm" style="color:#06d6a0;font-size:16px">📱 Detectamos que usás <b>${DISP}</b></p>`:"")+h+`<p class="sm" style="margin-top:14px">Es un acceso directo en tu celu: no hace falta bajarte nada.</p>`;$i("guia").style.display="flex";const y=$i("gYa");if(y)y.onclick=async()=>{$i("guia").style.display="none";if(ev){ev.prompt();await ev.userChoice;ev=null}}};
   $i("gX").onclick=$i("guia").onclick=e=>{if(e.target.id=="guia"||e.target.id=="gX")$i("guia").style.display="none"};
-  $i("bInst").onclick=async()=>{
-    if(ev){ev.prompt();await ev.userChoice;ev=null;return}
+  const abrir=async auto=>{
+    if(ev&&!auto){ev.prompt();await ev.userChoice;ev=null;return}
+    if(ev)return guia(`<p><b>Instalala en tu ${DISP||"celu"}</b></p><p>Un solo toque:</p><button id="gYa" style="font-size:24px;font-weight:800;padding:16px 22px;border:0;border-radius:16px;background:#ffd166;color:#062c3d;width:100%">📲 Instalar ahora</button>`);
     if(inApp)return guia(`<p><b>Abrila en el navegador</b> para poder instalarla:</p><ol><li>Tocá <b>⋮</b> o <b>⋯</b> arriba a la derecha</li><li>Elegí <b>Abrir en el navegador</b> (Safari / Chrome)</li><li>Ahí tocá otra vez <b>📲 Instalar la app</b></li></ol><div class="fl ar">⬆️</div>`);
     if(ios&&/CriOS|FxiOS|EdgiOS/.test(ua))return guia(`<p><b>Instalar en iPhone</b></p><ol><li>Tocá <b>Compartir</b> (cuadrado con flecha ⬆️) arriba a la derecha</li><li>Elegí <b>➕ Agregar a pantalla de inicio</b></li><li>Tocá <b>Agregar</b></li></ol><div class="fl ar">⬆️</div>`);
     if(ios)return guia(`<p><b>Instalar en iPhone</b></p><ol><li>Tocá <b>⋯</b> abajo a la derecha<br><span class="sm">(iPhone más viejo: el botón <b>⬆️</b> abajo al medio, y bajá hasta el paso 4)</span></li><li>Tocá <b>Compartir</b></li><li>Tocá <b>Ver más ⌄</b> para abrir la lista completa</li><li>Elegí <b>➕ Agregar a inicio</b></li><li>Dejá activado <b>Abrir como app web</b> y tocá <b>Agregar</b></li></ol><p>Listo: el ícono de GigoWind queda en tu pantalla.</p><div class="fl ab" style="left:auto;right:18px;transform:none">⬇️</div>`);
-    if(sam)return guia(`<p><b>Instalar en Samsung</b></p><ol><li>Tocá <b>☰</b> abajo a la derecha</li><li>Elegí <b>Agregar página a</b> → <b>Pantalla de inicio</b></li></ol><div class="fl ab" style="left:auto;right:18px;transform:none">⬇️</div>`);
-    guia(`<p><b>Instalar en Android</b></p><ol><li>Tocá <b>⋮</b> arriba a la derecha</li><li>Elegí <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b></li><li>Tocá <b>Instalar</b></li></ol><div class="fl ar">⬆️</div>`)};
-  $i("bComp").onclick=async()=>{const url="https://gigowind.github.io",txt=(window.tr||(s=>s))("Pronóstico de viento para tu kite, gratis 🏄🌬️");
-    if(navigator.share){try{await navigator.share({title:"GigoWind",text:txt,url})}catch(e){}return}
-    open("https://wa.me/?text="+encodeURIComponent(txt+" "+url),"_blank")};
+    if(sam)return guia(`<p><b>Instalar en Samsung</b></p><ol><li>Tocá <b>☰</b> abajo a la derecha</li><li>Bajá un poco en el menú hasta ver <b>Agregar página a</b></li><li>Tocala y elegí <b>Pantalla de inicio</b></li></ol><div class="fl ab" style="left:auto;right:18px;transform:none">⬇️</div>`);
+    guia(`<p><b>Instalar en Android</b></p><ol><li>Tocá <b>⋮</b> arriba a la derecha</li><li>Bajá un poco en el menú hasta ver <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b> y tocala</li><li>Tocá <b>Instalar</b></li></ol><div class="fl ar">⬆️</div>`)};
+  $i("bInst").onclick=()=>abrir(false);
+  // primera vez en el celu (o link con ?instalar): la guía de SU celu aparece sola
+  if(!inst&&DISP&&(/instalar/.test(location.search)||!localStorage.getItem("k_guia")))setTimeout(()=>{try{localStorage.setItem("k_guia","1")}catch(e){}abrir(true)},3000);
+  $i("bComp").onclick=async()=>{const url="https://gigowind.github.io",txt=[ // texto definido con Martín (06/12) para WhatsApp: *negrita* _cursiva_
+      "🏄 *GigoWind Forecast*","_Tu prono calibrado con la realidad, ¡siempre!_","",
+      "¿Cansado de que el prono diga 20 nudos y llegás al spot y no sopla? ¿No sabés qué kite usar?","*¡Ahora salís a navegar con confianza!*","",
+      "✅ Junta 8 modelos meteorológicos","✅ Se calibra con mediciones en tiempo real","✅ Te recomienda el mejor horario y el tamaño de kite según tu peso","✅ Marea del día y pico de marea alta","✅ Ajustado a tu spot","",
+      "👉 *"+url.replace("https://","")+"*","⚠️ *RECORDÁ: es un acceso directo en tu celu, no hace falta bajarte nada.* Abrí el link y tocá 📲 Instalar la app.","",
+      "¡Menos cálculos, más navegadas! 🌬️"].join("\n");
+    if(navigator.share){try{await navigator.share({title:"GigoWind Forecast",text:txt})}catch(e){}return}
+    open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
 })();
 </script></body></html>

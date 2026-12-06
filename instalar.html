@@ -59,27 +59,27 @@ ul{padding-left:20px}li{margin:6px 0}
   <span class="mut">Desde la compu: escaneá el QR con la cámara del celu.</span></div>
 </div>
 
-<div class="tabs"><a href="#android">🤖 Android</a><a href="#iphone">🍎 iPhone</a></div>
+<div class="tabs" id="tabs"><a href="#android">🤖 Android</a><a href="#iphone">🍎 iPhone</a></div>
 
-<h2 id="android">Android (Chrome)</h2>
+<div id="secA"><h2 id="android">Android (Chrome)</h2>
 <div class="step"><div class="n">1</div><div><b>Abrí el link en Chrome</b><p>Esperá a que cargue el pronóstico.</p></div></div>
 <div class="step"><div class="n">2</div><div><b>Tocá los 3 puntos ⋮ arriba a la derecha</b><p>No mantengas apretado nada: un toque simple sobre los puntos.</p>
-  <div class="phone"><div class="bar"><span>⌂</span><span class="url">martincarrara.github.io/kite…</span><span class="dots hl">⋮</span></div><div class="page">APP GigoWind</div></div></div></div>
-<div class="step"><div class="n">3</div><div><b>Bajá en el menú y tocá «Instalar aplicación»</b><p>Según la versión puede decir <b>«Agregar a la pantalla principal»</b>. Si no aparece, tocá <b>«Compartir…»</b> y buscala ahí.</p>
+  <div class="phone"><div class="bar"><span>⌂</span><span class="url">gigowind.github.io/kite…</span><span class="dots hl">⋮</span></div><div class="page">APP GigoWind</div></div></div></div>
+<div class="step"><div class="n">3</div><div><b>Bajá un poco en el menú hasta ver «Instalar aplicación» y tocala</b><p>Según la versión puede decir <b>«Agregar a la pantalla principal»</b>. Si no aparece, tocá <b>«Compartir…»</b> y buscala ahí.</p>
   <div class="phone"><div class="menu"><div>Nueva pestaña</div><div>Historial</div><div>Descargas</div><div>Compartir…</div><div>Traducir…</div><div class="hl">📲 Instalar aplicación</div><div>Configuración</div></div></div></div></div>
 <div class="step"><div class="n">4</div><div><b>Confirmá con «Instalar»</b><p>Elegí <b>Instalar</b> (no «Acceso directo»): se abre en pantalla completa, sin la barra del navegador.</p>
-  <div class="phone"><div class="page" style="height:60px"></div><div class="dlg"><b>¿Instalar app?</b><div class="row"><img src="icon-192.png" alt=""><div>APP GigoWind<br><span style="color:#777;font-size:12px">martincarrara.github.io</span></div></div><div class="bt"><span style="color:#555">Cancelar</span><span class="hl" style="padding:2px 6px">Instalar</span></div></div></div></div></div>
+  <div class="phone"><div class="page" style="height:60px"></div><div class="dlg"><b>¿Instalar app?</b><div class="row"><img src="icon-192.png" alt=""><div>APP GigoWind<br><span style="color:#777;font-size:12px">gigowind.github.io</span></div></div><div class="bt"><span style="color:#555">Cancelar</span><span class="hl" style="padding:2px 6px">Instalar</span></div></div></div></div></div>
 
-<h2 id="iphone">iPhone (Safari)</h2>
+</div><div id="secI"><h2 id="iphone">iPhone (Safari)</h2>
 <div class="note">En iPhone tiene que ser <b>Safari</b> (el navegador azul con la brújula).</div>
 <div class="step"><div class="n">1</div><div><b>Abrí el link en Safari</b></div></div>
-<div class="step"><div class="n">2</div><div><b>Tocá el botón Compartir</b><p>El cuadrado con la flecha para arriba, abajo en el centro.</p>
+<div class="step"><div class="n">2</div><div><b>Tocá ⋯ abajo a la derecha y después «Compartir»</b><p>iPhone más viejo: el cuadrado con la flecha para arriba, abajo en el centro.</p>
   <div class="phone"><div class="page">APP GigoWind</div><div class="sbar"><span>‹</span><span>›</span><span class="hl" style="padding:0 6px">⬆︎</span><span>📖</span><span>⧉</span></div></div></div></div>
-<div class="step"><div class="n">3</div><div><b>Deslizá para abajo y tocá «Agregar a inicio»</b>
+<div class="step"><div class="n">3</div><div><b>Tocá «Ver más ⌄» y elegí «Agregar a inicio»</b>
   <div class="phone"><div class="sheet"><div>Copiar <span>⧉</span></div><div>Agregar a favoritos <span>☆</span></div><div class="hl">Agregar a inicio <span>⊞</span></div><div>Buscar en la página <span>🔍</span></div></div></div></div></div>
 <div class="step"><div class="n">4</div><div><b>Tocá «Agregar» arriba a la derecha</b><p>Listo: el ícono del kite queda en tu pantalla.</p></div></div>
 
-<h2>Primera vez: cargá tu equipo</h2>
+</div><h2>Primera vez: cargá tu equipo</h2>
 <div class="pair">
   <img class="shot" src="guia/perfil.jpg" alt="Panel para cargar usuario, peso, kite y spot">
   <div style="flex:1;min-width:220px"><p>Arriba, en la línea de <b>👤 Mi perfil</b>, tocá <b>«cambiar»</b> y completá:</p>
@@ -110,4 +110,7 @@ ul{padding-left:20px}li{margin:6px 0}
 
 <div class="note"><b>Se actualiza sola</b> cada vez que la abrís. Es un pronóstico estimado con 8 modelos meteorológicos: mirá siempre el agua y la playa antes de entrar.</div>
 <p class="mut">Ilustraciones de menús: aproximadas, pueden variar según la versión del celular. Capturas: la app real.</p>
-</div></body></html>
+</div><script>(function(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+if(!ios&&!and)return;document.getElementById(ios?"secA":"secI").style.display="none";
+document.getElementById("tabs").outerHTML='<div class="note">📱 Detectamos que usás <b>'+(ios?"iPhone":"Android")+'</b>: estos son los pasos para tu celu.</div>'})();</script>
+</body></html>
