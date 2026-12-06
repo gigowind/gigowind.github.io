@@ -265,7 +265,9 @@ function render(){
   // Hoy: solo cuenta lo que todavía no pasó (la hora en curso vale si queda tiempo)
   const nomDia=d=>(d==fechaLocal(ahora)?"HOY":d==dias[dias.indexOf(fechaLocal(ahora))+1]?"Mañana":nd[new Date(d+"T12:00").getDay()])+" "+d.slice(8)+"/"+d.slice(5,7);
   const fsVig=esHoy?fs.filter(x=>x.h>=hHoy):fs;
-  const picos=out.filter((f,i)=>f.marea!=null&&i>0&&i<out.length-1&&out[i-1].t.slice(0,10)==f.t.slice(0,10)&&f.marea>=out[i-1].marea&&f.marea>out[i+1].marea&&f.marea>.3);
+  // picos de marea alta: misma cuenta que el gráfico (parábola entre 3 horas → hora exacta del ▲)
+  const picos=[];if(M&&SP.marea!==false)for(let i=1;i<M.time.length-1;i++){const A=M.sea_level_height_msl[i-1],B=M.sea_level_height_msl[i],C=M.sea_level_height_msl[i+1];
+    if(A==null||B==null||C==null||!(B>=A&&B>C))continue;const den=A-2*B+C,off=den?(A-C)/(2*den):0;picos.push({t:M.time[i],h:+M.time[i].slice(11,13)+off})}
   let best=ventana(fsVig),prox="";
   if(esHoy&&!best){for(const d of dias){if(d<=dias[dia])continue;const b=ventana(out.filter(x=>x.t.startsWith(d)));
       if(b){const nm=nomDia(d);
