@@ -39,9 +39,17 @@ h2{font-size:18px;margin:18px 0 6px}
 select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 .seg .lbl{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:5px}.seg .nota{height:8px;border-radius:4px;background:#ffffff14;margin-bottom:6px;overflow:hidden}.seg .nota i{display:block;height:100%;border-radius:4px}
 .leg{font-size:12px;color:var(--mut);margin-top:14px}
+.inst{display:none;gap:8px;margin:6px 0 10px}.inst button{flex:1;border:0;border-radius:12px;padding:12px 8px;font-size:16px;font-weight:800;cursor:pointer}
+.inst .bi{background:var(--acc);color:#062c3d}.inst .bc{background:#0e4660;color:var(--ink)}
+#guia{position:fixed;inset:0;background:#03141c;z-index:99;display:none;flex-direction:column;justify-content:center;padding:24px;color:#fff;font-size:19px;line-height:1.45}
+#guia ol{padding-left:24px;margin:10px 0}#guia li{margin:12px 0}#guia b{color:var(--acc)}#guia .x{position:absolute;top:14px;right:18px;font-size:30px;background:none;border:0;color:#fff}
+#guia .fl{position:fixed;left:50%;transform:translateX(-50%);font-size:46px;animation:sube 1s infinite alternate}#guia .fl.ab{bottom:6px}#guia .fl.ar{top:4px;left:auto;right:14px;transform:none}
+@keyframes sube{from{margin-bottom:0;margin-top:0}to{margin-bottom:14px;margin-top:14px}}
 </style></head><body>
 <h1><img src="logo-encabezado.png" alt="" style="width:44px;height:44px;border-radius:10px;vertical-align:-9px;margin-right:8px">GigoWind <span style="font-weight:600;color:#9cc3d3">Forecast</span></h1>
 
+<div class="inst" id="inst"><button class="bi" id="bInst">📲 Instalar la app</button><button class="bc" id="bComp">🔗 Compartir</button></div>
+<div id="guia"><button class="x" id="gX">✕</button><div id="gTxt"></div></div>
 <div id="spotT" style="font-size:21px;font-weight:800;color:var(--acc);margin:0 0 2px"></div>
 <div class="mut" id="upd">Cargando pronóstico…</div>
 <details class="perf"><summary id="resumen">Usuario y equipo</summary><div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label><label style="flex-basis:40%">Apellido *<input id="apellido" type="text" autocomplete="family-name" maxlength="30" placeholder="tu apellido"></label><label style="flex-basis:40%">País de origen *<select id="pais"><option value="">Elegí…</option><option value="Argentina">🇦🇷 Argentina</option><option value="Brasil">🇧🇷 Brasil</option><option value="Uruguay">🇺🇾 Uruguay</option><option value="Chile">🇨🇱 Chile</option><option value="Paraguay">🇵🇾 Paraguay</option><option value="Bolivia">🇧🇴 Bolivia</option><option value="Perú">🇵🇪 Perú</option><option value="Ecuador">🇪🇨 Ecuador</option><option value="Colombia">🇨🇴 Colombia</option><option value="Venezuela">🇻🇪 Venezuela</option><option value="México">🇲🇽 México</option><option value="Costa Rica">🇨🇷 Costa Rica</option><option value="Panamá">🇵🇦 Panamá</option><option value="Cuba">🇨🇺 Cuba</option><option value="República Dominicana">🇩🇴 República Dominicana</option><option value="España">🇪🇸 España</option><option value="Portugal">🇵🇹 Portugal</option><option value="Francia">🇫🇷 Francia</option><option value="Bélgica">🇧🇪 Bélgica</option><option value="Suiza">🇨🇭 Suiza</option><option value="Italia">🇮🇹 Italia</option><option value="Alemania">🇩🇪 Alemania</option><option value="Austria">🇦🇹 Austria</option><option value="Países Bajos">🇳🇱 Países Bajos</option><option value="Reino Unido">🇬🇧 Reino Unido</option><option value="Irlanda">🇮🇪 Irlanda</option><option value="Dinamarca">🇩🇰 Dinamarca</option><option value="Suecia">🇸🇪 Suecia</option><option value="Noruega">🇳🇴 Noruega</option><option value="Finlandia">🇫🇮 Finlandia</option><option value="Polonia">🇵🇱 Polonia</option><option value="Chequia">🇨🇿 Chequia</option><option value="Rusia">🇷🇺 Rusia</option><option value="Ucrania">🇺🇦 Ucrania</option><option value="Grecia">🇬🇷 Grecia</option><option value="Israel">🇮🇱 Israel</option><option value="Estados Unidos">🇺🇸 Estados Unidos</option><option value="Canadá">🇨🇦 Canadá</option><option value="Australia">🇦🇺 Australia</option><option value="Nueva Zelanda">🇳🇿 Nueva Zelanda</option><option value="Sudáfrica">🇿🇦 Sudáfrica</option><option value="Japón">🇯🇵 Japón</option><option value="China">🇨🇳 China</option><option value="Otro">🌍 Otro</option></select></label><label style="flex-basis:100%">Idioma<select id="idioma"><option value="">Automático (según país)</option><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option></select></label>
@@ -53,7 +61,7 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
  <label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
  <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
  <div class="sm" style="flex-basis:100%">Tu nombre, apellido, país y equipo se guardan para las estadísticas de la app.</div>
-  <label>Spot<select id="lugar"><optgroup label="🇧🇷 Brasil · Ceará · Fortaleza y oeste"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option></optgroup><optgroup label="🇧🇷 Brasil · Ceará · Jericoacoara"><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option></optgroup><optgroup label="🇧🇷 Brasil · Ceará · Litoral este"><option value="uruau">Lagoa do Uruaú</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option></optgroup><optgroup label="🇦🇷 Argentina · Buenos Aires"><option value="aguila">El Águila (San Isidro)</option><option value="bosque">Bosque Alegre (San Isidro)</option><option value="chascomus">Laguna de Chascomús</option></optgroup><optgroup label="🇪🇸 España · Cataluña"><option value="premia">Premià de Mar</option></optgroup></select></label>
+  <label>Spot<select id="lugar"><optgroup label="🇧🇷 Brasil · Ceará · Fortaleza y oeste"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option></optgroup><optgroup label="🇧🇷 Brasil · Ceará · Jericoacoara"><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option></optgroup><optgroup label="🇧🇷 Brasil · Ceará · Litoral este"><option value="uruau">Lagoa do Uruaú</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option></optgroup><optgroup label="🇦🇷 Argentina · Buenos Aires"><option value="aguila">El Águila (San Isidro)</option><option value="bosque">Bosque Alegre (San Isidro)</option><option value="chascomus">Laguna de Chascomús</option></optgroup><optgroup label="🇪🇸 España · Cataluña"><option value="premia">Premià de Mar</option></optgroup><optgroup label="🇬🇷 Grecia · Dodecaneso (Rodas, Kos, Kárpatos)"><option value="gr_prasonisi">Prasonisi (Rodas)</option><option value="gr_theologos">Theologos (Rodas)</option><option value="gr_ialysos">Ialysos (Rodas)</option><option value="gr_marmari">Marmari (Kos)</option><option value="gr_tigaki">Tigaki (Kos)</option><option value="gr_psalidi">Psalidi (Kos)</option><option value="gr_karpathos">Gun Bay / Afiartis (Kárpatos)</option></optgroup><optgroup label="🇬🇷 Grecia · Cícladas"><option value="gr_mikrivigla">Mikri Vigla (Naxos)</option><option value="gr_aggeorgios">Agios Georgios (Naxos)</option><option value="gr_pounda">Pounda (Paros)</option><option value="gr_golden">Golden Beach (Paros)</option><option value="gr_kalafatis">Kalafatis (Mykonos)</option><option value="gr_korfos">Korfos (Mykonos)</option></optgroup><optgroup label="🇬🇷 Grecia · Creta"><option value="gr_kouremenos">Kouremenos (Palekastro)</option><option value="gr_falasarna">Falasarna</option></optgroup><optgroup label="🇬🇷 Grecia · Egeo norte"><option value="gr_keros">Keros (Limnos)</option></optgroup><optgroup label="🇬🇷 Grecia · Jónico y oeste"><option value="gr_lefkada">Agios Ioannis (Lefkada)</option><option value="gr_monolithi">Monolithi (Preveza)</option><option value="gr_kalogria">Kalogria (Patras)</option></optgroup><optgroup label="🇬🇷 Grecia · Continente (Atenas, Peloponeso, Tesalónica)"><option value="gr_loutsa">Loutsa / Artemida (Atenas)</option><option value="gr_drepano">Drepano (Nafplio)</option><option value="gr_xylokastro">Xylokastro</option><option value="gr_epanomi">Epanomi (Tesalónica)</option></optgroup></select></label>
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div>
@@ -108,7 +116,30 @@ const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America
   aguila:{lat:-34.474,lon:-58.483,corr:1.1,rel:1,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:false,dir:dirAguila,nombre:"El Águila (San Isidro)"},
   chascomus:{lat:-35.585,lon:-58.015,corr:1.1,rel:0.95,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:d=>1,nombre:"Laguna de Chascomús"},
   bosque:{lat:-34.460,lon:-58.498,corr:1.1,rel:1,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:false,dir:dirAguila,nombre:"Bosque Alegre (San Isidro)"},
-  premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"}};
+  premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"},
+  gr_prasonisi:{lat:35.884,lon:27.76,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Prasonisi (Rodas)"},
+  gr_theologos:{lat:36.38,lon:27.945,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Theologos (Rodas)"},
+  gr_ialysos:{lat:36.425,lon:28.15,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Ialysos (Rodas)"},
+  gr_marmari:{lat:36.88,lon:27.165,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Marmari (Kos)"},
+  gr_tigaki:{lat:36.885,lon:27.195,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Tigaki (Kos)"},
+  gr_psalidi:{lat:36.877,lon:27.332,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Psalidi (Kos)"},
+  gr_karpathos:{lat:35.441,lon:27.153,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Gun Bay / Afiartis (Kárpatos)"},
+  gr_mikrivigla:{lat:36.977,lon:25.383,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Mikri Vigla (Naxos)"},
+  gr_aggeorgios:{lat:37.1,lon:25.375,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Agios Georgios (Naxos)"},
+  gr_pounda:{lat:37.02,lon:25.105,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Pounda (Paros)"},
+  gr_golden:{lat:37.008,lon:25.236,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Golden Beach (Paros)"},
+  gr_kalafatis:{lat:37.442,lon:25.418,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Kalafatis (Mykonos)"},
+  gr_korfos:{lat:37.433,lon:25.343,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Korfos (Mykonos)"},
+  gr_kouremenos:{lat:35.204,lon:26.276,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Kouremenos (Palekastro)"},
+  gr_falasarna:{lat:35.494,lon:23.579,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Falasarna"},
+  gr_keros:{lat:39.937,lon:25.348,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Keros (Limnos)"},
+  gr_lefkada:{lat:38.84,lon:20.688,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Agios Ioannis (Lefkada)"},
+  gr_monolithi:{lat:39.015,lon:20.7,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Monolithi (Preveza)"},
+  gr_kalogria:{lat:38.152,lon:21.37,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Kalogria (Patras)"},
+  gr_loutsa:{lat:37.97,lon:24.012,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Loutsa / Artemida (Atenas)"},
+  gr_drepano:{lat:37.532,lon:22.89,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Drepano (Nafplio)"},
+  gr_xylokastro:{lat:38.08,lon:22.63,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Xylokastro"},
+  gr_epanomi:{lat:40.392,lon:22.902,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Epanomi (Tesalónica)"}};
 const catV=(v,n)=>v<n*.867?0:v<n*.9?1:v<n*1.033?2:v<n*1.067?3:v<n*1.233?4:v<n*1.367?5:6; // Martín 05/12: ideal 16–18 (redondeado), pasado 18,5–20, volando 20+
 const STARS=k=>"★".repeat([1,2,3,4,5,3,1][k]);
 let LAT,LON,CORR,SP=SPOT.mar,SOL={},OBS=null;
@@ -388,4 +419,27 @@ $("lugar").addEventListener("change",load);
 for(const k of["apellido","pais","idioma"])$(k).addEventListener("change",()=>{guardar();registrar()});
 load();
 }
+
+// Instalar como app: Android de un toque; iPhone y otros navegadores con guía en pantalla
+(function(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
+  inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/.test(ua),sam=/SamsungBrowser/.test(ua),
+  inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  let ev=null;const $i=id=>document.getElementById(id);
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  $i("inst").style.display="flex";if(inst)$i("bInst").style.display="none";
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
+  addEventListener("appinstalled",()=>{$i("bInst").style.display="none"});
+  const guia=h=>{$i("gTxt").innerHTML=h;$i("guia").style.display="flex"};
+  $i("gX").onclick=$i("guia").onclick=e=>{if(e.target.id=="guia"||e.target.id=="gX")$i("guia").style.display="none"};
+  $i("bInst").onclick=async()=>{
+    if(ev){ev.prompt();await ev.userChoice;ev=null;return}
+    if(inApp)return guia(`<p><b>Abrila en el navegador</b> para poder instalarla:</p><ol><li>Tocá <b>⋮</b> o <b>⋯</b> arriba a la derecha</li><li>Elegí <b>Abrir en el navegador</b> (Safari / Chrome)</li><li>Ahí tocá otra vez <b>📲 Instalar la app</b></li></ol><div class="fl ar">⬆️</div>`);
+    if(ios&&/CriOS|FxiOS|EdgiOS/.test(ua))return guia(`<p><b>Instalar en iPhone</b></p><ol><li>Tocá <b>Compartir</b> (cuadrado con flecha ⬆️) arriba a la derecha</li><li>Elegí <b>➕ Agregar a pantalla de inicio</b></li><li>Tocá <b>Agregar</b></li></ol><div class="fl ar">⬆️</div>`);
+    if(ios)return guia(`<p><b>Instalar en iPhone</b> (3 toques):</p><ol><li>Tocá <b>⋯</b> o <b>Compartir ⬆️</b> en la barra de abajo</li><li>Elegí <b>➕ Agregar a pantalla de inicio</b> (si no aparece, bajá en la lista)</li><li>Tocá <b>Agregar</b> arriba a la derecha</li></ol><p>Listo: el ícono de GigoWind queda en tu pantalla.</p><div class="fl ab">⬇️</div>`);
+    if(sam)return guia(`<p><b>Instalar en Samsung</b></p><ol><li>Tocá <b>☰</b> abajo a la derecha</li><li>Elegí <b>Agregar página a</b> → <b>Pantalla de inicio</b></li></ol><div class="fl ab" style="left:auto;right:18px;transform:none">⬇️</div>`);
+    guia(`<p><b>Instalar en Android</b></p><ol><li>Tocá <b>⋮</b> arriba a la derecha</li><li>Elegí <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b></li><li>Tocá <b>Instalar</b></li></ol><div class="fl ar">⬆️</div>`)};
+  $i("bComp").onclick=async()=>{const url="https://gigowind.github.io",txt=(window.tr||(s=>s))("Pronóstico de viento para tu kite, gratis 🪁🌬️");
+    if(navigator.share){try{await navigator.share({title:"GigoWind",text:txt,url})}catch(e){}return}
+    open("https://wa.me/?text="+encodeURIComponent(txt+" "+url),"_blank")};
+})();
 </script></body></html>
