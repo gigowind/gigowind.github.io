@@ -35,7 +35,7 @@ h2{font-size:18px;margin:18px 0 6px}
 .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:10px 0}.now>div{background:var(--card);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}.now span{display:block;font-size:12px}.now b{display:block;white-space:nowrap;font-size:clamp(24px,8vw,34px);line-height:1.1;color:var(--ink)}.now b small{font-size:15px}
 .mar{background:var(--card);border-radius:14px;padding:10px 12px;margin:8px 0}.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-top:6px}.mrow div{text-align:center;border-radius:10px;padding:6px;font-size:13px}.mrow .alta{background:#118ab233}.mrow .baja{background:#06d6a022}.mrow span{display:block;font-size:11px;color:var(--mut)}.mrow b{display:block;font-size:18px}
 .tm{width:100%;margin-top:10px;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}.tm th,.tm td{padding:8px 10px;text-align:left;border-bottom:1px solid #0f4a63;vertical-align:top}.tm th{color:var(--mut);font-weight:500;font-size:13px}.tm tr.hoy{background:#ffd16622}
-.perf{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}.perf summary{cursor:pointer;font-size:15px;min-height:28px;list-style:none}.perf summary::after{content:" ▾ cambiar";color:var(--acc);font-size:13px}.perf[open] summary::after{content:" ▴ cerrar"}.perf .cfg label{background:#062c3d}
+.perf{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}.perf summary{cursor:pointer;font-size:15px;min-height:28px;list-style:none}.perf>summary::after{content:" ▾ cambiar";color:var(--acc);font-size:13px}.perf[open]>summary::after{content:""}details.adv>summary::after{content:" ▾";color:var(--acc)}details.adv[open]>summary::after{content:" ▴"}.perf .cfg label{background:#062c3d}
 .tfig{position:relative;height:150px;margin-top:6px}.tfig svg{position:absolute;inset:0}
 select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 .seg .lbl{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:5px}.seg .nota{height:8px;border-radius:4px;background:#ffffff14;margin-bottom:6px;overflow:hidden}.seg .nota i{display:block;height:100%;border-radius:4px}
@@ -46,42 +46,56 @@ select option{background:#0b3c52;color:#eaf6fb}:root{color-scheme:dark}
 #guia ol{padding-left:24px;margin:10px 0}#guia li{margin:12px 0}#guia b{color:var(--acc)}#guia .x{position:absolute;top:14px;right:18px;font-size:30px;background:none;border:0;color:#fff}
 #guia .fl{position:fixed;left:50%;transform:translateX(-50%);font-size:46px;animation:sube 1s infinite alternate}#guia .fl.ab{bottom:6px}#guia .fl.ar{top:4px;left:auto;right:14px;transform:none}
 @keyframes sube{from{margin-bottom:0;margin-top:0}to{margin-bottom:14px;margin-top:14px}}
+details.perf{position:fixed;inset:0;z-index:98;overflow:auto;background:#03141c;padding:16px 14px 40px;margin:0}details.perf:not([open]){display:none}details.perf>summary{font-size:20px;font-weight:800;list-style:none;pointer-events:none;margin:0 40px 8px 0}details.perf .x,#info .x{position:fixed;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.4);top:10px;right:12px;font-size:16px;font-weight:800;background:var(--acc);color:#03141c;border:0;border-radius:10px;padding:8px 12px}#info{position:fixed;inset:0;z-index:98;overflow:auto;background:#03141c;padding:16px 14px 40px;display:none}#info.on{display:block}.gear{float:right;background:#0b3a50;border:0;border-radius:12px;font-size:22px;padding:6px 10px;margin-top:4px;cursor:pointer}#perfLine{cursor:pointer;margin:2px 0 0}
+details.pas{margin:0 0 8px}details.pas>summary{color:var(--mut);font-size:14px;padding:6px 2px;cursor:pointer}
+.eqrow{display:flex;gap:6px;align-items:center;margin:6px 0}.eqrow select,.eqrow input{background:#0b3a50;color:var(--ink);border:0;border-radius:8px;padding:8px 6px;font-size:16px;font-weight:700}.eqrow select{flex:1;min-width:0}.eqrow input{width:62px}.eqrow button{background:none;border:0;color:#ef476f;font-size:18px}.eqadd{background:none;border:1px dashed var(--acc);color:var(--acc);border-radius:10px;padding:8px;width:100%;font-weight:700;margin-top:4px}
+.spotSel{display:block;font-size:13px;color:var(--mut);margin:0 0 2px}.spotSel select{display:block;width:100%;background:#0b3a50;color:var(--acc);border:0;border-radius:12px;font-size:20px;font-weight:800;padding:8px 10px;margin-top:2px}
+.now>div{display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(160deg,#11506b 0%,#0a3447 55%,#072a3a 100%)!important;border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 18px rgba(0,0,0,.38),0 2px 4px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 8px rgba(0,0,0,.28);border-radius:18px!important}
+.now>div:first-child>b{font-size:clamp(44px,15vw,64px)!important}.now>div:first-child>b small{font-size:18px}.kbig{font-size:clamp(26px,8.5vw,40px)!important;white-space:normal!important;line-height:1.05!important;margin:4px 0}.kmod{font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}.kcat{font-size:13px;margin-top:4px}
+.wgLink{position:absolute;inset:0;z-index:5}
+@media(min-width:700px){details.perf,#info{padding-left:calc(50% - 290px);padding-right:calc(50% - 290px)}details.perf .x,#info .x{right:calc(50% - 280px)}}
+details.adv{background:#062c3d;border-radius:12px;padding:8px 10px}details.adv>summary{cursor:pointer;font-weight:700;color:var(--mut)}.advIn{display:flex;flex-wrap:wrap;gap:8px}.advIn label{flex:1 1 30%}
+.volver{flex-basis:100%;background:var(--acc);color:#03141c;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:800;margin-top:8px;cursor:pointer}
+.clima{background:linear-gradient(160deg,#11506b,#072a3a);border:1px solid rgba(255,255,255,.07);box-shadow:0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;margin:8px 0}.cl1{font-size:15px}.clh{display:flex;justify-content:space-between;margin-top:8px;text-align:center;font-size:20px}.clh span,.clh small{display:block;font-size:11px;color:var(--mut)}.clh b{display:block;font-size:15px}
+.wxN{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink)}.wxN b{display:inline!important;font-size:18px!important;margin-left:4px}
+.seg{padding:12px 14px!important}.seg .lbl{font-size:18px!important}.seg .kn{font-size:28px!important}.seg .kn .sm{font-size:16px!important}.seg>.sm{font-size:16px!important;color:#c9e2ea!important;line-height:1.5}.seg .hr b{font-size:20px!important}
+.now .mt2{width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);box-shadow:none!important;background:none!important;border-radius:0!important}.now .mt2 b{font-size:18px!important}
 .hero .tam{font-size:32px;font-weight:900;color:#062c3d;margin:2px 0 4px}
 </style></head><body>
-<h1><img src="logo-encabezado.png" alt="" style="width:44px;height:44px;border-radius:10px;vertical-align:-9px;margin-right:8px">GigoWind <span style="font-weight:600;color:#9cc3d3">Forecast</span></h1>
+<h1><img src="logo-encabezado.png" alt="" style="width:44px;height:44px;border-radius:10px;vertical-align:-9px;margin-right:8px">GigoWind <span style="font-weight:600;color:#9cc3d3">Forecast</span><button class="gear" id="bCfg" type="button" title="Mi perfil y equipo">⚙️</button></h1>
 
 <div class="inst" id="inst"><button class="bi" id="bInst">📲 Instalar la app</button><button class="bc" id="bComp">🔗 Compartir</button></div>
 <div id="guia"><button class="x" id="gX">✕</button><div id="gTxt"></div></div>
 <div id="spotT" style="font-size:21px;font-weight:800;color:var(--acc);margin:0 0 2px"></div>
-<div class="mut" id="upd">Cargando pronóstico…</div>
-<details class="perf"><summary id="resumen">Usuario y equipo</summary><div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label><label style="flex-basis:40%">Apellido *<input id="apellido" type="text" autocomplete="family-name" maxlength="30" placeholder="tu apellido"></label><label style="flex-basis:40%">País de origen *<select id="pais"><option value="">Elegí…</option><option value="Argentina">🇦🇷 Argentina</option><option value="Brasil">🇧🇷 Brasil</option><option value="Uruguay">🇺🇾 Uruguay</option><option value="Chile">🇨🇱 Chile</option><option value="Paraguay">🇵🇾 Paraguay</option><option value="Bolivia">🇧🇴 Bolivia</option><option value="Perú">🇵🇪 Perú</option><option value="Ecuador">🇪🇨 Ecuador</option><option value="Colombia">🇨🇴 Colombia</option><option value="Venezuela">🇻🇪 Venezuela</option><option value="México">🇲🇽 México</option><option value="Costa Rica">🇨🇷 Costa Rica</option><option value="Panamá">🇵🇦 Panamá</option><option value="Cuba">🇨🇺 Cuba</option><option value="República Dominicana">🇩🇴 República Dominicana</option><option value="España">🇪🇸 España</option><option value="Portugal">🇵🇹 Portugal</option><option value="Francia">🇫🇷 Francia</option><option value="Bélgica">🇧🇪 Bélgica</option><option value="Suiza">🇨🇭 Suiza</option><option value="Italia">🇮🇹 Italia</option><option value="Alemania">🇩🇪 Alemania</option><option value="Austria">🇦🇹 Austria</option><option value="Países Bajos">🇳🇱 Países Bajos</option><option value="Reino Unido">🇬🇧 Reino Unido</option><option value="Irlanda">🇮🇪 Irlanda</option><option value="Dinamarca">🇩🇰 Dinamarca</option><option value="Suecia">🇸🇪 Suecia</option><option value="Noruega">🇳🇴 Noruega</option><option value="Finlandia">🇫🇮 Finlandia</option><option value="Polonia">🇵🇱 Polonia</option><option value="Chequia">🇨🇿 Chequia</option><option value="Rusia">🇷🇺 Rusia</option><option value="Ucrania">🇺🇦 Ucrania</option><option value="Grecia">🇬🇷 Grecia</option><option value="Israel">🇮🇱 Israel</option><option value="Estados Unidos">🇺🇸 Estados Unidos</option><option value="Canadá">🇨🇦 Canadá</option><option value="Australia">🇦🇺 Australia</option><option value="Nueva Zelanda">🇳🇿 Nueva Zelanda</option><option value="Sudáfrica">🇿🇦 Sudáfrica</option><option value="Japón">🇯🇵 Japón</option><option value="China">🇨🇳 China</option><option value="Otro">🌍 Otro</option></select></label><label style="flex-basis:100%">Idioma<select id="idioma"><option value="">Automático (según país)</option><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option></select></label>
+<div class="mut" id="upd">Cargando pronóstico…</div><div class="sm" id="perfLine"></div>
+<details class="perf"><summary id="resumen">Usuario y equipo</summary><button type="button" class="x" id="cfgX">✓ Listo</button><div class="cfg"><label style="flex-basis:100%">Usuario<select id="perfil"></select></label><label style="flex-basis:40%">Apellido *<input id="apellido" type="text" autocomplete="family-name" maxlength="30" placeholder="tu apellido"></label><label style="flex-basis:40%">País de origen *<select id="pais"><option value="">Elegí…</option><option value="Argentina">🇦🇷 Argentina</option><option value="Brasil">🇧🇷 Brasil</option><option value="Uruguay">🇺🇾 Uruguay</option><option value="Chile">🇨🇱 Chile</option><option value="Paraguay">🇵🇾 Paraguay</option><option value="Bolivia">🇧🇴 Bolivia</option><option value="Perú">🇵🇪 Perú</option><option value="Ecuador">🇪🇨 Ecuador</option><option value="Colombia">🇨🇴 Colombia</option><option value="Venezuela">🇻🇪 Venezuela</option><option value="México">🇲🇽 México</option><option value="Costa Rica">🇨🇷 Costa Rica</option><option value="Panamá">🇵🇦 Panamá</option><option value="Cuba">🇨🇺 Cuba</option><option value="República Dominicana">🇩🇴 República Dominicana</option><option value="España">🇪🇸 España</option><option value="Portugal">🇵🇹 Portugal</option><option value="Francia">🇫🇷 Francia</option><option value="Bélgica">🇧🇪 Bélgica</option><option value="Suiza">🇨🇭 Suiza</option><option value="Italia">🇮🇹 Italia</option><option value="Alemania">🇩🇪 Alemania</option><option value="Austria">🇦🇹 Austria</option><option value="Países Bajos">🇳🇱 Países Bajos</option><option value="Reino Unido">🇬🇧 Reino Unido</option><option value="Irlanda">🇮🇪 Irlanda</option><option value="Dinamarca">🇩🇰 Dinamarca</option><option value="Suecia">🇸🇪 Suecia</option><option value="Noruega">🇳🇴 Noruega</option><option value="Finlandia">🇫🇮 Finlandia</option><option value="Polonia">🇵🇱 Polonia</option><option value="Chequia">🇨🇿 Chequia</option><option value="Rusia">🇷🇺 Rusia</option><option value="Ucrania">🇺🇦 Ucrania</option><option value="Grecia">🇬🇷 Grecia</option><option value="Israel">🇮🇱 Israel</option><option value="Estados Unidos">🇺🇸 Estados Unidos</option><option value="Canadá">🇨🇦 Canadá</option><option value="Australia">🇦🇺 Australia</option><option value="Nueva Zelanda">🇳🇿 Nueva Zelanda</option><option value="Sudáfrica">🇿🇦 Sudáfrica</option><option value="Japón">🇯🇵 Japón</option><option value="China">🇨🇳 China</option><option value="Otro">🌍 Otro</option></select></label><label style="flex-basis:100%">Idioma<select id="idioma"><option value="">Automático (según país)</option><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option></select></label>
  <div class="eqbox">Deporte<select id="eq" style="display:none"><option value="kite">Kitesurf</option><option value="foil">Kite foil</option><option value="wing">Wing foil</option></select><div class="eqsel"><button type="button" data-eq="kite"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 25C3 9 33 2 37 14C35 15 33 15.5 31 16.5C27 10 12 12 10 25Z" fill="currentColor" fill-opacity=".35" stroke-width="1.8"/><path d="M5 25C3 9 33 2 37 14" stroke-width="3.6"/><path d="M11.5 12.5 13 20M18 8.6 18.5 17M25 7.6 24 14.5" stroke-width="1.3"/><path d="M6 25.5 26 36M36.5 15 29 34" stroke-width=".9"/><path d="M24 37 31 33" stroke-width="2.6"/></svg>Kitesurf</button><button type="button" data-eq="foil"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9C12 3.5 28 2 30 6.5C28.6 7 27.6 7.4 26.6 8C24.6 5 16 6 15 10Z" fill="currentColor" fill-opacity=".35" stroke-width="1.2"/><path d="M12 9C12 3.5 28 2 30 6.5" stroke-width="2.2"/><path d="M12.5 9.5 19 18M29.5 7 21 18" stroke-width=".7"/><path d="M3 21.5Q20 18.5 37 21.5" stroke-width="3.4"/><path d="M20 21V34" stroke-width="2.6"/><path d="M8 34.5Q20 31.5 32 34.5" stroke-width="3"/><path d="M24 36.5h5" stroke-width="2"/></svg>Kite foil</button><button type="button" data-eq="wing"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 27C6 17 13 13.5 20 13.5C27 13.5 34 17 38.5 27C32 24.5 26 25 20 30C14 25 8 24.5 1.5 27Z" fill="currentColor" fill-opacity=".35" stroke-width="1.7"/><path d="M1.5 27C6 17 13 13.5 20 13.5C27 13.5 34 17 38.5 27" stroke-width="3.4"/><path d="M20 9V35" stroke-width="2.8"/><path d="M20 17.5h-3v3h3M20 23.5h-3v3h3" stroke-width="1.5"/></svg>Wing foil</button></div></div>
  <label>Peso (kg)<input id="peso" type="number" inputmode="numeric" value="82"></label>
- <label><span id="eqT">Kite</span> (m)<input id="kite" type="number" inputmode="decimal" step="0.5" value="12"></label>
- <label>Equipo<select id="modelo"><optgroup label="🏄 Kite"><option value="orbit">North Orbit</option><option value="reach">North Reach</option><option value="pulse">North Pulse</option><option value="carve">North Carve</option><option value="evo">Duotone Evo</option><option value="rebel">Duotone Rebel</option><option value="neo">Duotone Neo</option><option value="dice">Duotone Dice</option><option value="juice">Duotone Juice (light wind)</option><option value="switchblade">Cabrinha Switchblade</option><option value="moto">Cabrinha Moto</option><option value="drifter">Cabrinha Drifter</option><option value="bandit">F-One Bandit</option><option value="breeze">F-One Breeze (light wind)</option><option value="xr">Core XR</option><option value="nexus">Core Nexus</option><option value="edge">Ozone Edge</option><option value="enduro">Ozone Enduro</option><option value="rpm">Slingshot RPM</option><option value="pivot">Naish Pivot</option><option value="e8xs">Eleveight XS</option><option value="e8rs">Eleveight RS</option><option value="e8fs">Eleveight FS</option><option value="e8ws">Eleveight WS</option><option value="e8os">Eleveight OS</option><option value="e8cs">Eleveight CS</option><option value="gen">Otro / genérico</option></optgroup><optgroup label="Wing foil"><option value="w_slick">Duotone Slick</option><option value="w_unit">Duotone Unit</option><option value="w_strike">F-One Strike</option><option value="w_swing">F-One Swing</option><option value="w_awing">Armstrong A-Wing</option><option value="w_wasp">Ozone Wasp</option><option value="w_mantis">Cabrinha Mantis</option><option value="w_nova">North Nova</option><option value="w_mode">North Mode</option><option value="w_gong">Gong Wing</option><option value="w_adx">Naish ADX</option><option value="w_e8">Eleveight WFS</option><option value="w_gen">Otro wing / genérico</option></optgroup></select></label>
- <label id="lblLin">Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="25"></label>
+ <label style="display:none"><span id="eqT">Kite</span> (m)<input id="kite" type="number" inputmode="decimal" step="0.5" value="12"></label><div class="eqbox" style="flex-basis:100%">Mis equipos <span class="sm">(quedan guardados: cambialos solo cuando cambies de equipo)</span><div id="eqList"></div><button type="button" id="eqAdd" class="eqadd">＋ Agregar equipo</button><input id="quiver" type="hidden"><input id="equipos" type="hidden"></div><div class="eqbox" style="flex-basis:100%">Mis tablas y foils <span class="sm">(opcional)</span><div id="tbList"></div><button type="button" id="tbAdd" class="eqadd">＋ Agregar tabla o foil</button><input id="tablas" type="hidden"></div><label style="flex-basis:100%">Cómo te gusta navegar<select id="estilo"><option value="normal">Normal: el tamaño ideal</option><option value="tranquilo">Tranquilo: si sirven dos, el más chico</option><option value="overpower">Overpower: si sirven dos, el más grande</option></select></label>
+ <label style="display:none">Equipo<select id="modelo"><optgroup label="🏄 Kite"><option value="orbit">North Orbit</option><option value="reach">North Reach</option><option value="pulse">North Pulse</option><option value="carve">North Carve</option><option value="evo">Duotone Evo</option><option value="rebel">Duotone Rebel</option><option value="neo">Duotone Neo</option><option value="dice">Duotone Dice</option><option value="juice">Duotone Juice (light wind)</option><option value="switchblade">Cabrinha Switchblade</option><option value="moto">Cabrinha Moto</option><option value="drifter">Cabrinha Drifter</option><option value="bandit">F-One Bandit</option><option value="breeze">F-One Breeze (light wind)</option><option value="xr">Core XR</option><option value="nexus">Core Nexus</option><option value="edge">Ozone Edge</option><option value="enduro">Ozone Enduro</option><option value="rpm">Slingshot RPM</option><option value="pivot">Naish Pivot</option><option value="e8xs">Eleveight XS</option><option value="e8rs">Eleveight RS</option><option value="e8fs">Eleveight FS</option><option value="e8ws">Eleveight WS</option><option value="e8os">Eleveight OS</option><option value="e8cs">Eleveight CS</option><option value="gen">Otro / genérico</option></optgroup><optgroup label="Wing foil"><option value="w_slick">Duotone Slick</option><option value="w_unit">Duotone Unit</option><option value="w_strike">F-One Strike</option><option value="w_swing">F-One Swing</option><option value="w_awing">Armstrong A-Wing</option><option value="w_wasp">Ozone Wasp</option><option value="w_mantis">Cabrinha Mantis</option><option value="w_nova">North Nova</option><option value="w_mode">North Mode</option><option value="w_gong">Gong Wing</option><option value="w_adx">Naish ADX</option><option value="w_e8">Eleveight WFS</option><option value="w_gen">Otro wing / genérico</option></optgroup></select></label>
+<details class="adv" style="flex-basis:100%"><summary>🔧 Ajuste fino (opcional)</summary><div class="sm" style="margin:6px 0">Solo si querés afinar: el largo de tus líneas y, si ya sabés, con cuántos nudos empezás a andar o ya vas sobrado con tu kite más grande. Si lo dejás en «auto», lo calculamos con tu peso y tus equipos.</div><div class="advIn"> <label id="lblLin">Líneas (m)<input id="lineas" type="number" inputmode="numeric" value="25"></label>
  <input id="kref" type="hidden"><label>Arranco con (kn)<input id="kmin" type="number" inputmode="numeric" placeholder="auto"></label>
- <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label>
- <div class="sm" style="flex-basis:100%">Tu nombre, apellido, país y equipo se guardan para las estadísticas de la app.</div>
+ <label>Sobrado con (kn)<input id="kmax" type="number" inputmode="numeric" placeholder="auto"></label></div></details>
+ <div class="sm" style="flex-basis:100%">Tu nombre, apellido, país y equipo se guardan para las estadísticas de la app.</div><button type="button" class="volver" id="cfgX2">✓ Guardar y volver</button>
   <label>Spot<select id="lugar"><optgroup label="🇧🇷 Brasil · Ceará · Fortaleza y oeste"><option value="mar">Cumbuco Mar</option><option value="lag">Cauípe Laguna</option><option value="futuro">Fortaleza (Praia do Futuro)</option><option value="pecem">Pecém</option><option value="taiba">Taíba</option><option value="paracuru">Paracuru</option><option value="lagoinha">Lagoinha</option><option value="flecheiras">Flecheiras</option><option value="mundau">Mundaú</option></optgroup><optgroup label="🇧🇷 Brasil · Ceará · Jericoacoara"><option value="icarai">Icaraí de Amontada</option><option value="moitas">Moitas</option><option value="guajiru">Ilha do Guajiru</option><option value="prea">Preá</option><option value="jeri">Jericoacoara (Malhada)</option><option value="guriu">Guriú</option><option value="tatajuba">Tatajuba</option><option value="jijoca">Lagoa do Paraíso (Jijoca)</option></optgroup><optgroup label="🇧🇷 Brasil · Ceará · Litoral este"><option value="uruau">Lagoa do Uruaú</option><option value="cverde">Prainha do Canto Verde</option><option value="canoa">Canoa Quebrada</option><option value="icapui">Icapuí</option></optgroup><optgroup label="🇦🇷 Argentina · Buenos Aires"><option value="aguila">El Águila (San Isidro)</option><option value="bosque">Bosque Alegre (San Isidro)</option><option value="chascomus">Laguna de Chascomús</option></optgroup><optgroup label="🇲🇽 México · Quintana Roo"><option value="holbox">Holbox</option></optgroup><optgroup label="🇪🇸 España · Cataluña"><option value="castelldefels">Castelldefels (Barcelona)</option><option value="premia">Premià de Mar</option></optgroup><optgroup label="🇬🇷 Grecia · Dodecaneso (Rodas, Kos, Kárpatos)"><option value="gr_prasonisi">Prasonisi (Rodas)</option><option value="gr_theologos">Theologos (Rodas)</option><option value="gr_ialysos">Ialysos (Rodas)</option><option value="gr_marmari">Marmari (Kos)</option><option value="gr_tigaki">Tigaki (Kos)</option><option value="gr_psalidi">Psalidi (Kos)</option><option value="gr_karpathos">Gun Bay / Afiartis (Kárpatos)</option></optgroup><optgroup label="🇬🇷 Grecia · Cícladas"><option value="gr_mikrivigla">Mikri Vigla (Naxos)</option><option value="gr_aggeorgios">Agios Georgios (Naxos)</option><option value="gr_pounda">Pounda (Paros)</option><option value="gr_golden">Golden Beach (Paros)</option><option value="gr_kalafatis">Kalafatis (Mykonos)</option><option value="gr_korfos">Korfos (Mykonos)</option></optgroup><optgroup label="🇬🇷 Grecia · Creta"><option value="gr_kouremenos">Kouremenos (Palekastro)</option><option value="gr_falasarna">Falasarna</option></optgroup><optgroup label="🇬🇷 Grecia · Egeo norte"><option value="gr_keros">Keros (Limnos)</option></optgroup><optgroup label="🇬🇷 Grecia · Jónico y oeste"><option value="gr_lefkada">Agios Ioannis (Lefkada)</option><option value="gr_monolithi">Monolithi (Preveza)</option><option value="gr_kalogria">Kalogria (Patras)</option></optgroup><optgroup label="🇬🇷 Grecia · Continente (Atenas, Peloponeso, Tesalónica)"><option value="gr_loutsa">Loutsa / Artemida (Atenas)</option><option value="gr_drepano">Drepano (Nafplio)</option><option value="gr_xylokastro">Xylokastro</option><option value="gr_epanomi">Epanomi (Tesalónica)</option></optgroup></select></label>
 </div></details>
 <div id="ahora"></div>
-<div class="tabs" id="tabs"></div>
+<div class="tabs" id="tabs"></div><div id="clima" style="display:none"></div>
 <div id="hero"></div>
 <h2>Ventanas de tiempo</h2>
-<div class="ley"><span style="background:#7d8b96">No sopla</span><span style="background:#ffd166">Justito</span><span style="background:#a7e163">Bueno</span><span style="background:#06d6a0">Ideal</span><span style="background:#c77dff">Pasado</span><span style="background:#ef476f">Volando</span></div>
+<div class="ley"><span style="background:#7d8b96">No sopla</span><span style="background:#ffd166">Justito</span><span style="background:#a7e163">Bueno</span><span style="background:#06d6a0">Ideal</span><span style="background:#c77dff">Pasado</span><span style="background:#ef476f">Volando</span><span style="background:#5c677d">⛔ OFF</span></div>
 <div class="sm" style="margin-bottom:6px">El día cortado en tramos según el viento para tu equipo · 💨 viento al inicio→fin del tramo · r = ráfaga · 🌊 marea al inicio→fin · 🌧 lluvia.</div>
 <div id="horas"></div>
-<details class="hxh" open><summary>Viento hora por hora</summary><div id="hxh"></div></details>
+<details class="hxh"><summary>Viento hora por hora</summary><div id="hxh"></div></details>
 <div id="mareas"></div>
 <div id="why"></div>
 
 
 
-<div id="cmp"></div>
+<div class="links"><a href="#" id="bInfo">ℹ️ Cómo calculamos el pronóstico →</a></div><div id="info"><button class="x" id="infoX" type="button">✕</button><h2 style="margin-top:4px">Cómo calculamos el pronóstico</h2><div id="cmp"></div><div id="infoMas"></div></div>
 <div class="links"><a href="https://www.windguru.cz/68535" target="_blank" rel="noopener">Windguru</a><a href="https://www.windfinder.com/forecast/cumbuco" target="_blank" rel="noopener">Windfinder</a><a href="https://www.windy.com/-3.615/-38.730?radar,-3.62,-38.73,9" target="_blank" rel="noopener">Windy</a></div>
 
-<h2>Viento ahora (mapa)</h2>
+<h2 id="mapT">Pronóstico Windguru</h2><div id="wgBox" style="position:relative;background:#fff;border-radius:12px;overflow:auto;margin:6px 0"></div><div class="sm" id="wgTxt" style="text-align:right;margin:-2px 0 8px">Tocá la tabla para abrir Windguru →</div><div class="links"><a id="wgMap" href="https://www.windguru.cz/map/" target="_blank" rel="noopener">🗺️ Mapa de vientos en Windguru →</a></div>
 <iframe class="map" src="https://embed.windy.com/embed2.html?lat=-3.62&lon=-38.73&detailLat=-3.615&detailLon=-38.73&zoom=9&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=kt&metricTemp=%C2%B0C"></iframe>
 <div class="links"><a href="instalar.html">📲 Cómo instalarla / compartirla</a></div>
 <div class="leg">Consenso ponderado de 8 modelos: ECMWF (Windy), GFS (Windguru/Windfinder), ICON (Windguru), UKMO, Météo-France, GEM, JMA y CMA, vía Open-Meteo, con corrección costera (×1,25 en el mar, ×1,15 en la laguna: está tierra adentro y el viento llega algo más débil, pero sin olas ni marea). Ideal personal = viento que tu kite necesita según tu peso. En el mar se penaliza la pleamar (poca playa y shore break) y el viento S/SO (offshore).</div>
@@ -115,9 +129,9 @@ const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America
   cverde:{lat:-4.34,lon:-37.99,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Prainha do Canto Verde"},
   canoa:{lat:-4.53,lon:-37.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Canoa Quebrada"},
   icapui:{lat:-4.7,lon:-37.35,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Icapuí"},
-  aguila:{lat:-34.474,lon:-58.483,corr:1.1,rel:1,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:false,dir:dirAguila,nombre:"El Águila (San Isidro)"},
+  aguila:{wg:0,lat:-34.474,lon:-58.483,corr:1.1,rel:1.05,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:true,calf:"calib_SABE.json",dir:dirAguila,nombre:"El Águila (San Isidro)"},
   chascomus:{lat:-35.585,lon:-58.015,corr:1.1,rel:0.95,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:d=>1,nombre:"Laguna de Chascomús"},
-  bosque:{lat:-34.460,lon:-58.498,corr:1.1,rel:1,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:false,dir:dirAguila,nombre:"Bosque Alegre (San Isidro)"},
+  bosque:{wg:0,lat:-34.460,lon:-58.498,corr:1.1,rel:1.05,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:true,calf:"calib_SABE.json",dir:dirAguila,nombre:"Bosque Alegre (San Isidro)"},
   premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"},
   castelldefels:{lat:41.266,lon:1.985,corr:1.1,rel:1.05,tz:"Europe/Madrid",marea:false,cal:true,calf:"calib_LEBL.json",obs:"LEBL",vivo:["https://www.windguru.cz/station/868","estación Bunker (en el spot)"],dir:d=>(d>=90&&d<=250)?1:((d>=60&&d<90)||(d>250&&d<=280))?.6:.1,nombre:"Castelldefels (Barcelona)"},
   holbox:{lat:21.519,lon:-87.399,corr:1.2,rel:1.15,tz:"America/Cancun",marea:true,cal:true,calf:"calib_MMUN.json",obs:"MMUN",dir:d=>1,nombre:"Holbox (Punta Cocos)"},
@@ -153,7 +167,13 @@ const MOD={ecmwf_ifs025:["ECMWF",1.5],gfs_seamless:["GFS",1],icon_seamless:["ICO
 // Qué modelo usa cada web, para comparar
 const WEBS=[["Windguru","GFS · ICON","https://www.windguru.cz/68535",["GFS","ICON"]],["Windy","ECMWF","https://www.windy.com/-3.615/-38.730",["ECMWF"]],["Windfinder","GFS","https://www.windfinder.com/forecast/cumbuco",["GFS"]]];
 const $=id=>document.getElementById(id);
-let H=null,M=null,dia=0,CAL=null;
+let H=null,M=null,dia=0,CAL=null,WX=null;
+/* BETA 08/12: tiempo (temperatura, nubes, lluvia) */
+const wxDe=(d,h0,h1)=>{const H2=WX?.hourly;if(!H2)return null;const J=H2.time.map((t,j)=>[t,j]).filter(([t])=>t.startsWith(d)&&+t.slice(11,13)>=Math.floor(h0)&&+t.slice(11,13)<=Math.max(Math.floor(h0),Math.floor(h1))).map(q=>q[1]);if(!J.length)return null;
+  const m=k=>J.reduce((a,j)=>a+(H2[k][j]??0),0)/J.length,cc=m("cloud_cover"),pp=Math.max(...J.map(j=>H2.precipitation_probability[j]??0));
+  return{T:Math.round(m("temperature_2m")),C:Math.round(cc),P:pp,ic:pp>=50?"🌧️":cc<25?"☀️":cc<55?"🌤️":cc<85?"⛅":"☁️",tx:pp>=50?"Lluvia":cc<25?"Soleado":cc<55?"Algo nublado":cc<85?"Nublado":"Cubierto"}};
+const wxTxt=w=>w?`${w.ic} ${w.T}° · ☁️ ${w.C}%${w.P>=30?" · 🌧 "+w.P+"%":""}`:"";
+const WIC=c=>c==null?"":c==0?"☀️":c<=2?"🌤️":c==3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️",WTX=c=>c==0?"Despejado":c<=2?"Algo nublado":c==3?"Nublado":c<=48?"Niebla":c<=57?"Llovizna":c<=67?"Lluvia":c<=82?"Chaparrones":"Tormenta";
 
 // Kite o Wing: cada uno con sus equipos, tamaños y cálculo
 function ajEq(cambio){const w=$("eq").value=="wing",m=$("modelo"),k=$("kite");
@@ -161,7 +181,7 @@ function ajEq(cambio){const w=$("eq").value=="wing",m=$("modelo"),k=$("kite");
   if(m.value.startsWith("w_")!=w){m.value=w?"w_gen":"gen";if(cambio)k.value=w?5:12}
   k.step=w?.5:1;document.querySelectorAll(".eqsel button").forEach(b=>b.classList.toggle("on",b.dataset.eq==$("eq").value));$("eqT").textContent=w?"Wing":"Kite";$("lblLin").style.display=w?"none":""}
 function sincEq(){$("eq").value=$("modelo").value.startsWith("w_")?"wing":PERF[ACT]?.eq=="foil"?"foil":"kite";ajEq(false)}
-const CAMPOS=["apellido","pais","idioma","eq","kref","peso","kite","modelo","lineas","lugar","kmin","kmax"];
+const CAMPOS=["apellido","pais","idioma","eq","kref","peso","kite","quiver","equipos","tablas","estilo","modelo","lineas","lugar","kmin","kmax"];
 let PERF={"Mi perfil":{peso:75,kite:12,modelo:"gen",lineas:24,lugar:"mar",v2:1}},ACT="Mi perfil";
 try{PERF=JSON.parse(localStorage.getItem("k_perfiles"))||PERF;ACT=localStorage.getItem("k_activo")||Object.keys(PERF)[0]}catch(e){}
 // «Mi perfil» es solo el perfil de arranque: cuando hay usuarios reales, desaparece
@@ -203,13 +223,13 @@ function score(v,r,d,ll,sp,marea,need,lag,top){
   return Math.max(0,Math.min(10,Math.round(s*10)/10));
 }
 function calc(){
-  const peso=+$("peso").value||80,kite=+$("kite").value||12,lag=$("lugar").value=="lag";
+  const peso=+$("peso").value||80,kite=Math.max(0,...(($("quiver").value||"").match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(",",".")))||+$("kite").value||12,lag=$("lugar").value=="lag";
   guardar();
-  $("resumen").innerHTML=`👤 <b>${ACT.replace(/</g,"")}</b> · ${peso} kg · ${$("modelo").selectedOptions[0]?.text||""} ${kite} m${$("modelo").value.startsWith("w_")?"":" · líneas "+$("lineas").value+" m"}${$("kmin").value||$("kmax").value?` · rango ${$("kmin").value||"auto"}–${$("kmax").value||"auto"} kn`:""} · ${$("lugar").selectedOptions[0]?.text||""}`;
+  $("resumen").innerHTML="⚙️ Mi perfil y equipo";
   const km=KITES[$("modelo").value]||KITES.gen,lin=+$("lineas").value||24;
 
   // Orbit: alto aspecto, buen bajo viento y mucho rango arriba (depower). Líneas cortas = menos potencia abajo.
-  const WING=$("modelo").value.startsWith("w_");let need=peso*(WING?.94:2.33)/kite*km[0]*(WING?1:Math.pow(24/lin,.25)),top=km[1];
+  const WING=$("modelo").value.startsWith("w_");let need=peso*(WING?.94:2.33)/(WING?kite:12*Math.sqrt(kite/12))*km[0]*(WING?1:Math.pow(24/lin,.25)),top=km[1]; /* Martín 06/12: misma escala √m² que el cambio de tamaño, así la recomendación no depende del kite cargado (12 m igual que antes) */
   if(!WING&&$("eq").value=="foil")need*=.62; // kite foil: arranca con ~40 % menos viento que el twin tip
   // Rango personal: si el usuario cargó con cuánto arranca / anda sobrado, manda eso
   const kmin=+$("kmin").value,kmax=+$("kmax").value;
@@ -218,8 +238,34 @@ function calc(){
   if(kmax*esc>need)top=kmax*esc/need;else if(kmin>0)top=km[1];
   const TAMS=[...new Set([...(WING?[2,2.5,3,3.5,4,4.5,5,5.5,6,7]:[6,7,8,10,12]),kite,+(PERF[ACT]?.kref)||kite])].sort((a,b)=>a-b); // + los kites del usuario (el cargado y el de referencia) // kites: de 2 en 2 (12/10/8), 7/6 para livianos
   window.EQ=WING?"wing":"kite";window.KM2=kite;window.TAMS=TAMS;
+  /* BETA 08/12 (Martín): solo TUS equipos; si sirven dos, decide tu estilo. Depende solo de peso, marca, líneas, equipos y estilo: nunca del kite "cargado". */
+  window.QV=[...new Set((($("quiver").value||"").match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(",",".")).filter(x=>x>0))].sort((a,b)=>b-a);if(!QV.length)QV=[kite];
+  window.ESTILO=$("estilo").value||"normal";
+  {let EL=[];try{EL=JSON.parse($("equipos").value||"[]")}catch(e){}window.EQF={};for(const e of EL)EQF[e.s]=(KITES[e.m]||km)[0]/km[0]}
+  window.needS=s=>need*Math.sqrt(kite/s)*(EQF[s]||1); /* cada equipo con su marca y modelo */
+  /* BETA 08/12: tablas y foils. Twin tip más larga arranca antes (~√(138/largo)); foil ~ −38 % de viento, ala grande arranca antes. Foil solo si con tabla no alcanza. */
+  {let T=[];try{T=JSON.parse($("tablas").value||"[]")}catch(e){}window.TB=T.filter(b=>b&&b.t);if(!TB.length||$("eq").value=="foil"||WING)TB=[{t:"x"}]}
+  window.fb=b=>b.t=="foil"?.62*Math.pow(1000/(+b.a||1000),.25):b.t=="tt"&&+b.l>100?Math.sqrt(138/+b.l):b.t=="surf"?1.02:1;
+  window.tbN=b=>b.t=="foil"?"foil":b.t=="surf"?"surf":b.t=="tt"?(TB.filter(x=>x.t=="tt").length>1&&b.l?"tabla "+b.l:"twin tip"):"";
+  const elige=cs=>{cs.sort((a,b)=>b.pw-a.pw);const nav=cs.filter(x=>x.c>=2&&x.c<=4);
+    if(!cs.length)return null;if(!nav.length){if(cs.every(x=>x.c<2))return cs[0];/* flojo: el más grande */if(cs.every(x=>x.c>=5))return cs[cs.length-1];/* pasado: el más chico */return cs.reduce((a,b)=>Math.abs(b.c-3)<Math.abs(a.c-3)?b:a)}
+    const top=Math.max(...nav.map(x=>x.c)),cand=nav.filter(x=>x.c>=Math.min(top,3));/* sirven: Bueno o Ideal (Justito solo si no hay otro) */
+    if(cand.length==1)return cand[0];
+    if(ESTILO=="tranquilo")return cand[cand.length-1];if(ESTILO=="overpower")return cand[0];
+    const tc=Math.max(...cand.map(x=>x.c));return cand.find(x=>x.c==tc)};/* normal: el de mejor categoría; empate: el de más potencia */
+  window.recEq=(v,off)=>{if(off)return{s:null,c:-1,id:"off"};const all=[];for(const s of QV)for(const b of TB){const n=needS(s)*fb(b);all.push({s,b,n,pw:s/fb(b)**2,c:catV(v,n)})}
+    const ok=r=>r&&r.c>=2&&r.c<=4;let r=elige(all.filter(x=>x.b.t!="foil"));if(!ok(r)){const r2=elige(all.filter(x=>x.b.t=="foil"));if(ok(r2)||!r)r=r2}
+    const mb=TB.length>1&&tbN(r.b);r.lbl=r.s+" m"+(mb?" + "+tbN(r.b):"");r.id=r.s+"|"+TB.indexOf(r.b);return r};
+  window.recPanel=(g,m,hh)=>{const big=QV[0],chico=QV[QV.length-1],esp=m&&m.c[0].h>hh+1/6?"o esperá a las "+fmt(m.c[0].h):"";
+    if(!g)return`<span>Kite recomendado</span>`;const N=["No sopla","Flojo","Justito","Bueno","Ideal","Pasado","Volando"],r=g.rec;
+    const nm=s=>{let L=[];try{L=JSON.parse($("equipos").value||"[]")}catch(e){}const e=L.find(x=>x.s==s);return e?($("modelo").querySelector(`option[value="${e.m}"]`)?.text||"").replace(/ \(.*\)/,""):""};
+    const falta=()=>{let b=null;for(const s of(WING?[2,2.5,3,3.5,4,4.5,5,5.5,6,7]:[5,6,7,8,9,10,11,12,13,14,15,17])){const c=catV(g.vv,need*Math.sqrt(kite/s)),q=c==4?3:c==3?2:c==2?1:0;if(q&&(!b||q>b.q||(q==b.q&&Math.abs(s-big)<Math.abs(b.s-big))))b={s,q}}return b?.s};
+    if(g.off)return`<span>Kite recomendado</span><b class="kbig" style="color:#ef476f">⛔ OFF</b><div class="kmod">NO recomendable navegar</div>`;
+    if(r.c>=2&&r.c<=4)return`<span>Kite recomendado</span><b class="kbig" style="color:#06d6a0">${r.s} m</b><div class="kmod">${nm(r.s)||"tu "+EQ}${TB.length>1&&tbN(r.b)?" + "+tbN(r.b):""}</div><div class="kcat">${N[r.c]} <span style="color:#ffd166">${STARS(r.c)}</span></div>`;
+    const f=falta(),pas=r.c>=5;
+    return`<span>Tu ${EQ}: ${pas?chico:big} m</span><b class="kbig" style="color:${pas?"#ef476f":"#ffd166"}">${pas?"Estás pasado":"Viento flojo"}</b>${f&&!QV.includes(f)?`<div class="kmod">Te faltaría un ${EQ} ${f} m</div>`:""}<div class="kcat">${esp||(pas?"":"necesitás "+(needS(big)*.9).toFixed(0)+" kn")}</div>`};
   window.recHTML=(Vt,K=kite,desde=null)=>{const c=catV(Vt,need*Math.sqrt(kite/K)),N=["No sopla","Flojo","Justito","Bueno","Ideal","Pasado","Volando"][c],
-       T="Tu "+EQ+" seleccionado es "+kite+" m"; /* Martín 06/12 */ /* Martín 06/12: un solo kite en toda la app, el del mejor horario */
+       T="Tu "+EQ+" seleccionado es <span style=\"white-space:nowrap\">"+kite+" m</span>"; /* Martín 06/12 */ /* Martín 06/12: un solo kite en toda la app, el del mejor horario */
        return c>=2&&c<=4?`<span>${T}</span><b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:#06d6a0">🏄 ${K==kite?N:"Usá "+EQ+" "+K+" m"}</b>${K==kite?"Andá a navegar":N}`
        :`<span>${T}</span><b style="font-size:clamp(20px,6vw,26px);white-space:normal;line-height:1.15;color:${c>=5?"#ef476f":"#ffd166"}">${c>=5?"Pasado":"Viento flojo"}</b>${desde?"esperá a las "+desde:c>=5?"mucho viento":"necesitás "+(need*Math.sqrt(kite/K)).toFixed(0)+" kn"}`};window.catTam=(v,s)=>catV(v,need*Math.sqrt(kite/s));window.needTam=s=>need*Math.sqrt(kite/s);window.tamIdeal=v=>{const r=kite*Math.pow(need*1.15/Math.max(v,1),2),RK={4:5,3:4,5:3,2:2,6:1,1:0,0:0};if(RK[catV(v,need)]>=4)return kite;/* si con tu kite andás bien, es ese */let best=null;for(const s of TAMS){const q=RK[catV(v,need*Math.sqrt(kite/s))]*100+(s==kite||s==+(PERF[ACT]?.kref)?.5:0)+s/100 /* empate: primero tus kites, después el más grande (aguanta los pozos) */;if(!best||q>best.q)best={s,q}}return best.s};
   const out=[];
@@ -257,12 +303,15 @@ function calc(){
       o.sc=score(o.v,o.r,o.d,o.ll,o.sp,o.marea,need,lag,top);fine.push(o)}}
   return{out:fine,need,top};
 }
-function render(){
+function render(){if(!H)return; /* otra carga en curso */
   const{out,need,top}=calc();
   const dias=[...new Set(out.map(x=>x.t.slice(0,10)))];
   const nd=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
   $("tabs").innerHTML=dias.map((d,i)=>{const dt=new Date(d+"T12:00");return`<button class="${i==dia?"on":""}" data-i="${i}">${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]} ${d.slice(8)}/${d.slice(5,7)}</button>`}).join("");
   const fs=out.filter(x=>x.t.startsWith(dias[dia]));
+  {const D=WX?.daily,i=D?D.time.indexOf(dias[dia]):-1,Hh=WX?.hourly;if(i<0){$("clima").innerHTML=""}else{
+    const hs=Hh.time.map((t,j)=>[t,j]).filter(([t])=>t.startsWith(dias[dia])&&+t.slice(11,13)>=7&&+t.slice(11,13)<=18&&+t.slice(11,13)%3==0).map(([t,j])=>`<div><span>${t.slice(11,13)} h</span>${WIC(Hh.weather_code[j])}<b>${Math.round(Hh.temperature_2m[j])}°</b><small>${Hh.precipitation_probability[j]??0}% 🌧</small></div>`).join("");
+    $("clima").innerHTML=`<div class="clima"><div class="cl1">${(()=>{const J=Hh.time.map((t,j)=>[t,j]).filter(([t])=>t.startsWith(dias[dia])&&+t.slice(11,13)>=7&&+t.slice(11,13)<=18).map(q=>q[1]),cc=J.reduce((a,j)=>a+Hh.cloud_cover[j],0)/Math.max(1,J.length),pp=Math.max(0,...J.map(j=>Hh.precipitation_probability[j]??0));return pp>=50?"🌧️ <b>Lluvia probable</b>":cc<25?"☀️ <b>Soleado</b>":cc<55?"🌤️ <b>Algo nublado</b>":cc<85?"⛅ <b>Nublado</b>":"☁️ <b>Cubierto</b>"})()} · 🌡 ${Math.round(D.temperature_2m_min[i])}°–${Math.round(D.temperature_2m_max[i])}° · 🌧 ${D.precipitation_probability_max[i]??0}%${D.precipitation_sum[i]>0.2?" ("+D.precipitation_sum[i].toFixed(1)+" mm)":""}</div><div class="clh">${hs}</div></div>`}}
   const ahora=ahoraSpot(),hHoy=ahora.getHours()+ahora.getMinutes()/60-1/6,esHoy=dias[dia]==fechaLocal(ahora);
   const LGv=$("lugar").value=="lag",esIdeal=f=>catV(Math.round(f.v),need)==4; // mismo corte que las ventanas
   const ventana=arr=>{let b=null,cur=[];for(const f of[...arr,null]){if(f&&esIdeal(f)){cur.push(f);continue}
@@ -273,8 +322,22 @@ function render(){
   // picos de marea alta: misma cuenta que el gráfico (parábola entre 3 horas → hora exacta del ▲)
   const picos=[];if(M&&SP.marea!==false)for(let i=1;i<M.time.length-1;i++){const A=M.sea_level_height_msl[i-1],B=M.sea_level_height_msl[i],C=M.sea_level_height_msl[i+1];
     if(A==null||B==null||C==null||!(B>=A&&B>C))continue;const den=A-2*B+C,off=den?(A-C)/(2*den):0;picos.push({t:M.time[i],h:+M.time[i].slice(11,13)+off})}
-  let best=ventana(fsVig),prox="";
-  if(esHoy&&!best){for(const d of dias){if(d<=dias[dia])continue;const b=ventana(out.filter(x=>x.t.startsWith(d)));
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,OFF=f=>SP.dir(f.d)<=.1,W5={2:.8,3:1.5,4:2};
+  const segDe=arr=>{const sg=[],key=f=>OFF(f)?"off":(r=>r.id+"|"+r.c)(recEq(Math.round(f.v),false));
+    for(const f of arr){const k=key(f),u=sg[sg.length-1];if(u&&u.key==k)u.c.push(f);else sg.push({key:k,c:[f]})}
+    for(let i=1;i<sg.length;i++)if(sg[i].c.length<2){sg[i-1].c.push(...sg[i].c);sg.splice(i,1);i--}
+    const fill=g=>{const c=g.c,m=avg(c.map(x=>x.marea??0));g.vv=Math.round(avg(c.map(x=>x.v)));g.off=c.filter(OFF).length*2>c.length;g.rec=recEq(g.vv,g.off);g.key=g.off?"off":g.rec.id+"|"+g.rec.c;g.mar=!LGv&&c[0].marea!=null&&m>.5};
+    sg.forEach(fill);for(let i=1;i<sg.length;i++)if(sg[i].key==sg[i-1].key){sg[i-1].c.push(...sg[i].c);sg.splice(i,1);fill(sg[i-1]);i--}
+    return sg};
+  /* Martín 08/12: el mejor momento es solo Bueno/Ideal; «Justito» (en el límite) solo si en el día no hay nada mejor */
+  const heroDe=(sg,desde)=>heroMin(sg,desde,3)||heroMin(sg,desde,2);
+  const heroMin=(sg,desde,mn)=>{let mej=null,run=null;const cierra=()=>{if(run&&run.c.length>=2&&(!mej||run.val>mej.val))mej=run;run=null};
+    for(const g of sg){const cc=desde!=null?g.c.filter(x=>x.h>=desde):g.c;if(!cc.length)continue;const r=g.rec,ok=!g.off&&r.c>=mn&&r.c<=4;
+      if(ok&&run&&run.id==r.id){run.c.push(...cc);run.val+=W5[r.c]*cc.length}else{cierra();if(ok)run={s:r.s,id:r.id,lbl:r.lbl,c:[...cc],val:W5[r.c]*cc.length}}}
+    cierra();return mej};
+  const segD=segDe(fs),mej=heroDe(segD,esHoy?hHoy:null);
+  let best=mej,prox="";
+  if(false){for(const d of dias){if(d<=dias[dia])continue;const b=ventana(out.filter(x=>x.t.startsWith(d)));
       if(b){const nm=nomDia(d);
         prox=`<div class="hero">Ideal de<b>${nm} ${fmt(b.c[0].h)} – ${fin(b.c)}</b>${(()=>{const v=b.c.reduce((a,x)=>a+x.v,0)/b.c.length;return`<span style="font-size:22px;color:#ffd166">${STARS(catV(v,need))}</span> ${v.toFixed(0)} kn`})()}</div>`;break}}}
   if(esHoy&&best&&best.c[0].h<=hHoy)best.enCurso=true;
@@ -301,11 +364,10 @@ function render(){
     return runs.reduce((a,r)=>!a||r.val>a.val?r:a,null)};
   const cartel=(r,d,enCurso)=>{const c=r.c,vm=c.reduce((a,x)=>a+x.v,0)/c.length,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length,
       pk=picos.find(p=>p.t.startsWith(d)&&p.h>=c[0].h&&p.h<=c[c.length-1].h+.17);
-    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 ${r.s!=KM2?"Usá "+EQ+" "+r.s+" m":"Con tu "+r.s+" m"}</div>${vm.toFixed(0)} kn${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
-  {const r=mejorDe(fsVig)||mejorDe(fsVig,recR);
-   if(r)$("hero").innerHTML=cartel(r,dias[dia],esHoy&&r.c[0].h<=hHoy);
-   else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const fd=out.filter(x=>x.t.startsWith(d)),r2=mejorDe(fd)||mejorDe(fd,recR);if(r2){h=cartel(r2,d,false);break}}
-     if(h)$("hero").innerHTML=h;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]);$("hero").innerHTML=`<div class="hero no">No sopla para navegar<b>${top?top.v.toFixed(0):"-"} kn máx</b>${top?`pico a las ${fmt(top.h)}`:""}</div>`}}}
+    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${vm.toFixed(0)} kn${(w=>w?" · "+wxTxt(w):"")(wxDe(d,c[0].h,c[c.length-1].h))}${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
+  {if(mej)$("hero").innerHTML=cartel(mej,dias[dia],esHoy&&mej.c[0].h<=hHoy+1/6);
+   else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const m2=heroDe(segDe(out.filter(x=>x.t.startsWith(d))),null);if(m2){h=cartel(m2,d,false);break}}
+     if(h)$("hero").innerHTML=h;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]),tOff=fs.length&&fs.every(OFF);$("hero").innerHTML=tOff?`<div class="hero no">⛔ Viento OFF todo el día<b>NO recomendable navegar</b></div>`:`<div class="hero no">Sin horario para tus ${EQ}s<b>${top?top.v.toFixed(0):"-"} kn máx</b>${top?`pico a las ${fmt(top.h)}`:""}</div>`}}}
   // Por qué esa ventana
   const lag=$("lugar").value=="lag",av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   let why=[],cmp="";
@@ -313,37 +375,53 @@ function render(){
   if(ref.length){
     const vm=av(ref.map(x=>x.v)),rm=av(ref.map(x=>x.r)),spm=av(ref.map(x=>x.sp)),dm=ref[ref.length>>1].d;
     const lo=need,hi=need*1.233;
-    {const k=catV(vm,need);why.push(`💨 ${["Viento fraco","Viento flojo","Viento justito","Viento bueno","Viento ideal","Cambiá de tamaño de "+EQ,"Salís volando"][k]} ${STARS(k)}: ${vm.toFixed(0)} kn (ideal ${(need*1.067).toFixed(0)}–${(need*1.2).toFixed(0)} kn para tu equipo)`)}
-    {const fd=SP.dir(dm);why.push(fd>=1?`🧭 Dirección ${rumbo(dm)}: side-shore, segura`:fd<=.1?`⚠️ Dirección ${rumbo(dm)}: offshore, peligrosa`:fd>=.8?`🧭 Dirección ${rumbo(dm)}: side-on, buena`:`🧭 Dirección ${rumbo(dm)}: aceptable`)}
+    {const r=recEq(Math.round(vm),false),k=r.c;why.push(`💨 ${["Viento fraco","Viento flojo","Viento justito","Viento bueno","Viento ideal","Pasado","Salís volando"][k]} ${STARS(k)} con tu ${r.lbl}: ${vm.toFixed(0)} kn (ideal ${(r.n*1.067).toFixed(0)}–${(r.n*1.233).toFixed(0)} kn)`)}
+    {const fd=SP.dir(dm);why.push(fd<=.1?`⛔ Dirección ${rumbo(dm)}: está OFF (viento hacia afuera), NO recomendable navegar`:fd>=1?`🧭 Dirección ${rumbo(dm)}: side-shore, segura`:fd<=.1?`⚠️ Dirección ${rumbo(dm)}: offshore, peligrosa`:fd>=.8?`🧭 Dirección ${rumbo(dm)}: side-on, buena`:`🧭 Dirección ${rumbo(dm)}: aceptable`)}
     if(!lag&&ref[0].marea!=null){const m=av(ref.map(x=>x.marea)),tr=av(ref.map(x=>x.tend));
       why.push(`🌊 Marea ${m>.8?"alta":m>.3?"media":"baja"} (${m>0?"+":""}${m.toFixed(1)} m) y ${tr<-.05?"bajando: más playa":tr>.05?"subiendo":"estable"}${m>.8?" — poca playa y shore break":""}`);
       const pl=fs.reduce((a,b)=>b.marea>a.marea?b:a,fs[0]);if(pl.marea>.8)why.push(`🌊 Pico de marea alta ${fmt(pl.h)} (${pl.marea.toFixed(1)} m)`);}
     if(lag)why.push("🏝️ Laguna: agua plana, sin marea ni olas");
     why.push((rm-vm)/vm>.5?`🌬️ Racheado: ráfagas de ${rm.toFixed(0)} kn`:`🌬️ Ráfagas ${rm.toFixed(0)} kn: parejo`);
     const llm=av(ref.map(x=>x.ll));why.push(llm>.2?`🌧️ Puede llover (${llm.toFixed(1)} mm/h): mirá el radar`:"☀️ Sin lluvia");
-    why.push(spm<2.5?`✅ Confianza alta: los modelos coinciden (±${spm.toFixed(0)} kn)`:spm<5?`🟡 Confianza media: ±${spm.toFixed(0)} kn entre modelos`:`🔴 Confianza baja: modelos muy distintos (±${spm.toFixed(0)} kn)`);
+    const conf=(spm<2.5?`✅ Confianza alta: los modelos coinciden (±${spm.toFixed(0)} kn)`:spm<5?`🟡 Confianza media: ±${spm.toFixed(0)} kn entre modelos`:`🔴 Confianza baja: modelos muy distintos (±${spm.toFixed(0)} kn)`);
     const mods=Object.keys(ref[0].pm).map(n=>[n,av(ref.map(x=>x.pm[n]).filter(x=>x!=null))]).sort((a,b)=>b[1]-a[1]);
     const mx=Math.max(...mods.map(x=>x[1]),hi);
-    cmp=`<h2>Qué dice cada modelo (${fmt(ref[0].h)}–${fin(ref)})</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
-      `<div class="sm">${SP.cal?"Barras ya corregidas con la calibración. Las webs muestran el modelo crudo: por eso marcan menos.":"Spot sin calibración propia todavía: corrección general ×"+CORR+"."}</div><div class="links">`+(SP.cal?WEBS:[["Windy","ECMWF",`https://www.windy.com/${LAT}/${LON}?${LAT},${LON},11`,["ECMWF"]]]).map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(av(k.map(n=>mods.find(m=>m[0]==n)?.[1]/(CAL?.modelos?.[n]?.factor||CORR)).filter(Boolean))).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
+    cmp=`<div class="why"><b>${conf}</b></div><h2>Qué dice cada modelo (${fmt(ref[0].h)}–${fin(ref)})</h2>`+mods.map(([n,x])=>`<div class="h" style="grid-template-columns:70px 1fr 50px"><b>${n}</b><div class="bar" style="width:${x/mx*100}%;background:${x<lo?"#f8961e":x>hi?"#ef476f":"#06d6a0"}"></div><span>${x.toFixed(0)} kn</span></div>`).join("")+
+      `<div class="sm">${SP.cal?"Barras ya corregidas con la calibración. Las webs muestran el modelo crudo: por eso marcan menos.":"Spot sin calibración propia todavía: corrección general ×"+CORR+"."}</div><div class="links">`+(SP.cal&&SP.obs=="SBFZ"?WEBS:[["Windy","ECMWF",`https://www.windy.com/${LAT}/${LON}?${LAT},${LON},11`,["ECMWF"]]]).map(([w,ms,u,k])=>{const x=av(k.map(n=>mods.find(m=>m[0]==n)?.[1]).filter(Boolean));return`<a href="${u}" target="_blank" rel="noopener">${w}<br><span class="sm">${ms}: verás ~${(av(k.map(n=>mods.find(m=>m[0]==n)?.[1]/(CAL?.modelos?.[n]?.factor||CORR)).filter(Boolean))).toFixed(0)} kn</span></a>`}).join("")+`</div>`;
   }
   
   $("why").innerHTML=why.length?`<div class="why"><b>${best?"Por qué te recomiendo este horario":"Por qué hoy no conviene"}</b><ul>${why.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
   if(SP.cal&&CAL&&CAL.modelos){const ms=Object.entries(CAL.modelos).sort((a,b)=>a[1].mae_corr-b[1].mae_corr);
-    cmp+=`<h2>Calibración con viento real</h2><div class="sm">Comparado con la estación ${CAL.estacion} durante ${CAL.dias} días (pronóstico de 1 día antes vs lo medido, con sol: ${CAL.horas||"de día"}). Se actualiza todos los días. Más acertado arriba (error después de corregir).</div>`+
+    cmp+=`<h2>Calibración con viento real</h2><div class="sm">Comparado con mediciones reales en tiempo real durante ${CAL.dias} días (pronóstico de 1 día antes vs lo medido, con sol: ${CAL.horas||"de día"}). Se actualiza todos los días. Más acertado arriba (error después de corregir).</div>`+
     ms.map(([n,d],i)=>`<div class="h" style="grid-template-columns:70px 1fr 110px"><b>${i==0?"🏆 ":""}${n}</b><div class="bar" style="width:${Math.max(8,d.peso/Math.max(...ms.map(x=>x[1].peso))*100)}%;background:#118ab2;color:#fff">peso ${d.peso}</div><span class="sm">erra ±${d.mae_corr.toFixed(1)} kn<br>crudo da ${Math.abs(d.sesgo).toFixed(1)} ${d.sesgo<0?"de menos":"de más"}</span></div>`).join("")+
-    `<div class="sm">Cada modelo ya se corrige con su propio factor (ej. GFS ×${CAL.modelos.GFS?.factor??"-"}, ECMWF ×${CAL.modelos.ECMWF?.factor??"-"}). Actualizado ${CAL.actualizado}.</div>`+(()=>{const E={SBFZ:[-3.776,-38.533,5,"con edificios y árboles alrededor"],MMUN:[21.037,-86.877,3,"rodeado de selva"],LEBL:[41.297,2.078,1,"pegado a la costa, en campo abierto"]}[CAL.estacion.slice(0,4)];if(!E)return"";const R=Math.PI/180,km=6371*Math.acos(Math.min(1,Math.sin(E[0]*R)*Math.sin(LAT*R)+Math.cos(E[0]*R)*Math.cos(LAT*R)*Math.cos((E[1]-LON)*R)));return`<div class="sm">📍 La estación está a ${km.toFixed(0)} km de este spot y a ~${E[2]} km del mar (${E[3]}). En el spot el viento llega sin obstáculos: se multiplica ×${SP.rel}.</div>`})()}
+    `<div class="sm">Cada modelo ya se corrige con su propio factor (ej. GFS ×${CAL.modelos.GFS?.factor??"-"}, ECMWF ×${CAL.modelos.ECMWF?.factor??"-"}). Actualizado ${CAL.actualizado}.</div>`}
   $("cmp").innerHTML=cmp;
   // Ahora: viento y marea estimados para este momento (consenso calibrado)
   {const hoyD=fechaLocal(ahora),hh=ahora.getHours()+ahora.getMinutes()/60,arr=out.filter(x=>x.t.startsWith(hoyD));
    const n=arr.reduce((a,b)=>Math.abs(b.h-hh)<Math.abs(a.h-hh)?b:a,arr[0]);
-   if(n&&hh>=(SOL[hoyD]?.[0]??5.5)-.5&&hh<=(SOL[hoyD]?.[1]??18)){const mt=n.marea!=null&&!lag?`<div><span>Marea</span><b>${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
+   if(n&&hh>=(SOL[hoyD]?.[0]??5.5)-.5&&hh<=(SOL[hoyD]?.[1]??18)){/* BETA 08/12 (Martín): veleta bajo los kn y marea chica con gráfico del día */
+     const vane=D=>{const fd=SP.dir(D),c=fd<=.1?"#ef476f":fd>=.8?"#06d6a0":"#ffd166",L=(t,x,y)=>`<text x="${x}" y="${y}" font-size="8" fill="#9cc3d3" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+       return`<svg viewBox="0 0 60 60" width="58" height="58" style="display:block;margin:4px auto 0"><circle cx="30" cy="30" r="25" fill="#062c3d" stroke="#2b5d73" stroke-width="2"/>${L("N",30,9)+L("E",51,30)+L("S",30,51)+L("O",9,30)}<g transform="rotate(${(D+180).toFixed(0)} 30 30)"><path d="M30 13 L36 25 L31.5 23.5 L31.5 44 L28.5 44 L28.5 23.5 L24 25 Z" fill="${c}"/></g></svg><div style="font-weight:700;color:${c}">${fd<=.1?"⛔ OFF":"🧭 "+rumbo(D)}</div>`};
+     const rosa=(D,V,R)=>{const fd=SP.dir(D),c=fd<=.1?"#ef476f":fd>=.8?"#06d6a0":"#ffd166",pt=(a,r)=>[100+r*Math.sin(a*Math.PI/180),100-r*Math.cos(a*Math.PI/180)];let t="";
+       for(let a=0;a<360;a+=5){const q=SP.dir(a),[x1,y1]=pt(a,62),[x2,y2]=pt(a,72);t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${q>=.8?"#06d6a0":q>.1?"#ffd166":"#3b5566"}" stroke-width="3" stroke-linecap="round"/>`}
+       const L=(s,a,r,f)=>{const[x,y]=pt(a,r);return`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${f}" font-weight="${f>12?800:600}" fill="${f>12?"#e6f4f1":"#9cc3d3"}" text-anchor="middle" dominant-baseline="central">${s}</text>`},
+         [a1,b1]=pt(D,74),[a2,b2]=pt(D-7,90),[a3,b3]=pt(D+7,90);
+       return`<svg viewBox="0 0 200 200" style="display:block;width:100%;max-width:150px;margin:6px auto 0"><circle cx="100" cy="100" r="95" fill="#062c3d" stroke="#2b5d73" stroke-width="2"/><circle cx="100" cy="100" r="78" fill="none" stroke="#2b5d73" stroke-width="1"/>${t}
+         ${L("N",0,86,20)+L("E",90,86,20)+L("S",180,86,20)+L("O",270,86,20)}
+         <path d="M${a1.toFixed(1)} ${b1.toFixed(1)} L${a2.toFixed(1)} ${b2.toFixed(1)} L${a3.toFixed(1)} ${b3.toFixed(1)} Z" fill="#ef476f" stroke="#fff" stroke-width="1"/>
+         <text x="100" y="98" font-size="40" font-weight="900" fill="${c}" text-anchor="middle">${rumbo(D)}</text><text x="100" y="124" font-size="18" fill="#9cc3d3" text-anchor="middle">${Math.round(D)}°</text><text x="100" y="148" font-size="16" font-weight="800" fill="${c}" text-anchor="middle">${fd<=.1?"⛔ OFF":fd>=.8?"✅":"⚠️"}</text></svg>`};
+     const tideMini=()=>{if(!M)return"";const I=M.time.map((t,i)=>[t,i]).filter(([t])=>t.startsWith(hoyD)),P=I.map(([t,i])=>[+t.slice(11,13),M.sea_level_height_msl[i]]).filter(q=>q[1]!=null);if(P.length<6)return"";
+       const mn=Math.min(...P.map(q=>q[1])),mx=Math.max(...P.map(q=>q[1])),X=h=>h/23*96+2,Y=v=>30-(v-mn)/Math.max(mx-mn,.1)*24,d=P.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join(" ");
+       let ev="";for(let i=1;i<P.length-1;i++){const[A,B,C]=[P[i-1][1],P[i][1],P[i+1][1]];if(!((B>=A&&B>C)||(B<=A&&B<C)))continue;const den=A-2*B+C,o=den?(A-C)/(2*den):0,h=P[i][0]+o,al=B>C,x=Math.min(88,Math.max(12,X(h)));
+         ev+=`<text x="${x.toFixed(1)}" y="${al?Y(B)-3:Y(B)+9}" font-size="7.5" font-weight="700" fill="${al?"#4cc9f0":"#9cc3d3"}" text-anchor="middle">${al?"▲":"▼"}${fmt(h)}</text>`}
+       return`<svg viewBox="0 -8 100 50" width="100%" height="50" style="display:block;margin-top:4px">${ev}<path d="${d} L98 34 L2 34 Z" fill="#118ab2" fill-opacity=".35"/><path d="${d}" fill="none" stroke="#4cc9f0" stroke-width="1.6"/><line x1="${X(hh)}" x2="${X(hh)}" y1="2" y2="34" stroke="#ffd166" stroke-width=".8" stroke-dasharray="2 2"/><circle cx="${X(hh)}" cy="${Y(n.marea)}" r="3" fill="#ffd166"/></svg>`};
+     const mt=n.marea!=null&&!lag?`<div><span>Marea</span><b style="font-size:20px">🌊 ${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
      // Viento ahora: la media hora siguiente a la medición real se usa esa; después, el pronóstico calibrado. Un solo tamaño: el recomendado.
      const O=SP.obs&&OBS?(OBS[SP.obs]||(SP.obs=="SBFZ"&&OBS.hora?OBS:null)):null,oh=O?.hora?.startsWith(hoyD)?O.hora.slice(11,16):null,
        mi=oh?Math.round((hh-(+oh.slice(0,2)))*60):999,real=mi>=0&&mi<=30,
        V=real?O.kn*SP.rel:n.v,R=real?(O.racha?O.racha*SP.rel:V*n.r/Math.max(n.v,1)):n.r,D=real&&typeof O.dir=="number"?O.dir:n.d,
-       Vt=Math.round(V),ts=tamIdeal(Vt),cv=catTam(Vt,ts),EQN=EQ=="wing"?"Wing":"Kite";
-     $("ahora").innerHTML=`<div style="font-weight:800;font-size:18px;margin:12px 0 -4px">🕒 AHORA · ${fmt(hh)}</div><div class="now"><div><span>Viento</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b>ráf. ${R.toFixed(0)} · ${rumbo(D)} <span class="arr" style="transform:rotate(${(D+180).toFixed(0)}deg)">↑</span></div>${mt}<div id="recK">${recHTML(Vt)}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
+       Vt=Math.round(V),segH=esHoy?segD:segDe(arr),gN=segH.find(g=>g.c[0].h<=hh&&g.c[g.c.length-1].h+1/6>hh)||null,mH=esHoy?mej:heroDe(segH,hh-1/6),cv=gN&&!gN.off?gN.rec.c:0,EQN=EQ=="wing"?"Wing":"Kite";
+     $("ahora").innerHTML=`<div style="font-weight:800;font-size:18px;margin:12px 0 -4px">🕒 AHORA · ${fmt(hh)}</div><div class="now"><div><span>Viento</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b>ráf. ${R.toFixed(0)} · ${rumbo(D)}${mt?mt.replace("<div>",'<div class="mt2">'):""}</div><div><span>Dirección</span>${rosa(D,V,R)}${(w=>w?`<div class="wxN">${w.ic} ${w.tx}<b>${w.T}°</b></div>`:"")(wxDe(hoyD,hh,hh))}</div><div id="recK">${recPanel(gN,mH,hh)}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"+(O?.hora?" · última calibración real "+(O.hora.startsWith(hoyD)?"":O.hora.slice(8,10)+"/"+O.hora.slice(5,7)+" ")+O.hora.slice(11,16):"")}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
@@ -351,42 +429,33 @@ function render(){
   if(M){const ev=[];for(let i=1;i<M.time.length-1;i++){const a=M.sea_level_height_msl[i-1],b=M.sea_level_height_msl[i],c2=M.sea_level_height_msl[i+1];if(a==null||b==null||c2==null)continue;
       if((b>=a&&b>c2)||(b<=a&&b<c2)){const den=a-2*b+c2,off=den?(a-c2)/(2*den):0;ev.push({t:Date.parse(M.time[i])+off*36e5,h:+M.time[i].slice(11,13)+off,v:b-(a-c2)*off/4,alta:b>c2})}}
     TIDE={pts:M.time.map((t,i)=>[Date.parse(t),M.sea_level_height_msl[i]]).filter(p=>p[1]!=null),ev,dia:dias[dia]};
-    dibujarMareas()}  {const bs=dias.map(d=>ventana(out.filter(x=>x.t.startsWith(d))));WD={dias,out,need,top,best:bs};
+    dibujarMareas()}  {const bs=dias.map((d,i)=>i==dia?mej:heroDe(segDe(out.filter(x=>x.t.startsWith(d))),d==fechaLocal(ahora)?hHoy:null));WD={dias,out,need,top,best:bs};
    if($("wtab"))$("wtab").innerHTML=`<table class="tm"><tr><th>Día</th><th>Mejor momento</th><th>Viento</th></tr>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),dt=new Date(d+"T12:00");
      return`<tr${i==dia?" class=hoy":""}><td><b>${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]+" "+d.slice(8)}</b></td><td>${b?`<b>${fmt(b.c[0].h)}–${fin(b.c)}</b> <span class="sm">nota ${Math.max(...b.c.map(q=>q.sc))}</span>`:`<span class="sm">no hay</span>`}</td><td><b style="font-size:18px">${mxv.v.toFixed(0)}</b> kn <span class="sm">máx ${fmt(mxv.h)} · ${rumbo(mxv.d)}</span></td></tr>`}).join("")+`</table>`;
    vientoDias()}
   const cat=f=>catV(Math.round(f.v),need) /* Martín 06/12: los kn no se tocan por la marea */,NOM=["No sopla, cambiá de plan","Flojo, esperá","Justito","Bueno","Ideal","Pasado, cambiá de tamaño de "+EQ,"Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
   const pk=v=>Math.min(1,Math.max(0,(v-10)/16)),anchoKn=v=>Math.max(6,pk(v)*100); // barra proporcional a los nudos: 10 kn = mínima, 26 kn = entera
   $("hxh").innerHTML=fs.filter(x=>Math.abs(x.h-Math.round(x.h))<.01).map(f=>`<div class="h" style="${esHoy&&f.h+1<=hHoy?"opacity:.35":""}"><b>${fmt(f.h)}</b>
-   <div class="bar" style="width:calc(62px + (100% - 62px)*${pk(f.v).toFixed(3)});min-width:max-content;padding-right:8px;box-sizing:border-box;background:${CC[cat(f)]};font-size:18px">${f.v.toFixed(0)} kn</div>
+   <div class="bar" style="width:calc(62px + (100% - 62px)*${pk(f.v).toFixed(3)});min-width:max-content;padding-right:8px;box-sizing:border-box;background:${OFF(f)?"#5c677d":CC[recEq(Math.round(f.v),false).c]};font-size:18px">${f.v.toFixed(0)} kn</div>
    <div><span class="arr" style="transform:rotate(${(f.d+180).toFixed(0)}deg)">↑</span> ${rumbo(f.d)}<div class="sm">ráf ${f.r.toFixed(0)}</div></div>
    <div class="sm">${f.marea!=null&&!lag?"🌊"+(f.marea>0?"+":"")+f.marea.toFixed(1):""}${f.ll>.2?"<br>🌧"+f.ll.toFixed(1):""}</div></div>`).join("");
   // Ventanas de tiempo: tramos seguidos con la misma calidad (mín. 20 min)
-  const tk=f=>lag||f.marea==null?"":(f.tend<-.1?"-":f.tend>.1?"+":"=");
-  let seg=[];for(const f of fs){const k=cat(f),t=tk(f),u=seg[seg.length-1];if(u&&u.k==k)u.c.push(f);else seg.push({k,t,c:[f]})}
-  for(let i=1;i<seg.length;i++)if(seg[i].c.length<2&&seg.length>1){const p=seg[i-1];p.c.push(...seg[i].c);seg.splice(i,1);i--}
-  for(let i=1;i<seg.length;i++)if(seg[i].k==seg[i-1].k){seg[i-1].c.push(...seg[i].c);seg.splice(i,1);i--}
-  for(const g of seg){const c=g.c,m=c.reduce((a,x)=>a+(x.marea??0),0)/c.length;const vv=c.reduce((a,x)=>a+x.v,0)/c.length;g.k=cat({v:vv,marea:c[0].marea==null?null:m});g.mar=!lag&&c[0].marea!=null&&m>.5;g.vv=Math.round(vv);g.k=catV(g.vv,need);g.ma=!lag&&c[0].marea!=null&&m>.5&&vv<need*1.233} // la etiqueta sale del promedio del tramo, el mismo número que se muestra
-  // Cartel = los mismos tramos de abajo (Martín 06/12: siempre la misma recomendación). Primero con tu kite; si no hay, el tamaño que piden los tramos.
-  {const vig=seg.filter(g=>!(esHoy&&g.c[g.c.length-1].h<hHoy)),tamG=g=>{const t=tamIdeal(g.vv);return![2,3,4].includes(g.k)&&t!=KM2&&[2,3,4].includes(catTam(g.vv,t))?t:[2,3,4].includes(g.k)?KM2:0},
-     W5={2:.8,3:1.5,4:2};let mej=null;
-   for(const t of TAMS){let run=null;const fin=()=>{if(run&&run.c.length>=2&&(!mej||run.val>mej.val+(mej.s==KM2?.01:0)||(run.val==mej.val&&t==KM2)))mej=run;run=null};
-     for(const g of vig){const k=catTam(g.vv,t),cc=esHoy?g.c.filter(x=>x.h>=hHoy):g.c;
-       if(W5[k]){if(!run)run={s:t,c:[],val:0};run.c.push(...cc);run.val+=W5[k]*cc.length}else fin()}
-     fin()} /* Martín 06/12: un solo kite en toda la app: el mejor horario con el tamaño ideal para ese horario (empate: tu kite) */
-   if(mej)$("hero").innerHTML=cartel(mej,dias[dia],esHoy&&mej.c[0].h<=hHoy+1/6);
-   const K=mej?mej.s:KM2;for(const g of seg){g.kK=catTam(g.vv,K);g.enMej=!!mej&&g.c.some(x=>mej.c.includes(x))}
-   const gn=esHoy?seg.find(g=>g.c[0].h<=hHoy+1/6&&g.c[g.c.length-1].h+1/6>hHoy):null;
-   if(gn&&$("recK"))$("recK").innerHTML=recHTML(gn.vv,K,mej&&mej.c[0].h>hHoy+1/6?fmt(mej.c[0].h):null)}
+  const seg=segD;
   $("horas").innerHTML=seg.map(g=>{const c=g.c,a=c[0],z=c[c.length-1],vm=av(c.map(x=>x.v)),sc=Math.max(...c.map(x=>x.sc)),
-      pasado=esHoy&&z.h<hHoy,esBest=g.enMej??(best&&c.some(x=>best.c.includes(x))),dur=Math.round((z.h+1/6-a.h)*60);
+      pasado=esHoy&&z.h<hHoy,esBest=!!mej&&c.some(x=>mej.c.includes(x)),dur=Math.round((z.h+1/6-a.h)*60);
     return`<div class="seg${esBest?" best":""}" style="${pasado?"opacity:.35":""}">
       <div class="hr"><b>${fmt(a.h)} – ${fmt(z.h+1/6)}</b><span class="sm">${dur>=60?Math.floor(dur/60)+" h "+(dur%60?dur%60+" min":""):dur+" min"}</span></div>
-      <div class="lbl" style="color:${CC[g.kK??g.k]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return`${["No sopla","Flojo","Justito","Bueno","Ideal","Pasado","Volando"][g.kK??g.k]} <span style="color:#ffd166">${STARS(g.kK??g.k)}</span>${g.mar?` <span class="sm">(se siente como ${g.vv-1} kn por marea alta)</span>`:""}${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${(()=>{const pk=lag?null:picos.find(p=>p.t.startsWith(dias[dia])&&p.h>=a.h&&p.h<=z.h+.17);return pk?` · <b style="color:#4cc9f0">🌊 Pico de marea alta ${fmt(pk.h)}</b>`:""})()}${(()=>{const ss=SOL[dias[dia]]?.[1];return ss&&z.h+1/6>=ss-.5?` · <b style="color:#ff9e57">🌇 Salí antes del sunset ${fmt(ss)}</b>`:""})()}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${CC[g.kK??g.k]}"></i></div>
-      <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"· 🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}</div></div>`}).join("");
+      <div class="lbl" style="color:${g.off?"#ef476f":CC[g.rec.c]}">${(()=>{const tr=av(c.map(x=>x.tend||0));return g.off?`⛔ OFF · NO recomendable navegar`:`${g.rec.c>=2&&g.rec.c<=4?"🏄 "+g.rec.lbl+" · ":""}${["No sopla","Flojo","Justito","Bueno","Ideal","Pasado","Volando"][g.rec.c]} <span style="color:#ffd166">${STARS(g.rec.c)}</span>${g.mar?` <span class="sm">(se siente como ${g.vv-1} kn por marea alta)</span>`:""}${lag||a.marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${(()=>{const pk=lag?null:picos.find(p=>p.t.startsWith(dias[dia])&&p.h>=a.h&&p.h<=z.h+.17);return pk?` · <b style="color:#4cc9f0">🌊 Pico de marea alta ${fmt(pk.h)}</b>`:""})()}${(()=>{const ss=SOL[dias[dia]]?.[1];return ss&&z.h+1/6>=ss-.5?` · <b style="color:#ff9e57">🌇 Salí antes del sunset ${fmt(ss)}</b>`:""})()}`})()}</div><div class="nota"><i style="width:${anchoKn(av(c.map(x=>x.v)))}%;background:${g.off?"#5c677d":CC[g.rec.c]}"></i></div>
+      <div class="kn">${vm.toFixed(0)}<small> kn</small> <span class="sm">ráf. ${av(c.map(x=>x.r)).toFixed(0)} · ${rumbo(c[c.length>>1].d)}</span></div><div class="sm">${a.marea!=null&&!lag?"🌊 "+(a.marea>0?"+":"")+a.marea.toFixed(1)+"→"+(z.marea>0?"+":"")+z.marea.toFixed(1)+" m":""}${av(c.map(x=>x.ll))>.2?" · 🌧":""}${(w=>w?(a.marea!=null&&!lag?" · ":"")+wxTxt(w):"")(wxDe(dias[dia],a.h,z.h))}</div></div>`}).join("");
+  /* BETA 08/12 (Martín): lo que ya pasó va a un desplegable cerrado; arriba siempre lo de ahora */
+  for(const[id,sel]of[["horas",".seg"],["hxh",".h"]]){const el=$(id),ps=[...el.querySelectorAll(sel)].filter(x=>x.style.opacity=="0.35");
+    if(ps.length){const d=document.createElement("details");d.className="pas";d.innerHTML=`<summary>⏪ Ya pasó (${ps.length} ${id=="horas"?"tramos":"horas"})</summary>`;ps.forEach(x=>d.append(x));el.prepend(d)}}
 }
 async function load(){
-  SP=SPOT[$("lugar").value]||SPOT.mar;$("spotT").textContent="📍 Spot: "+($("lugar").selectedOptions[0]?.text||SP.nombre);({lat:LAT,lon:LON,corr:CORR}=SP);
+  SP=SPOT[$("lugar").value]||SPOT.mar;
+  $("wgMap").href=`https://www.windguru.cz/map/?lat=${SP.lat}&lon=${SP.lon}&zoom=10`;
+  {const id=SP.wg??(SP===SPOT.mar||SP===SPOT.lag?68535:0),box=$("wgBox"),mp=document.querySelector("iframe.map");box.innerHTML="";box.style.display=id?"":"none";$("wgTxt").style.display=id?"":"none";if(mp)mp.style.display=id?"none":"";$("mapT").textContent=id?"Pronóstico Windguru":"Viento ahora (mapa)";
+   if(id){const lk=document.createElement("a");lk.href="https://www.windguru.cz/"+id;lk.target="_blank";lk.rel="noopener";lk.className="wgLink";lk.setAttribute("aria-label","Abrir en Windguru");box.append(lk);const uid="wg_fwdg_"+id+"_100_"+Date.now(),a=document.createElement("script");a.id=uid;box.append(a);const w=document.createElement("script");w.src="https://www.windguru.cz/js/widget.php?"+["s="+id,"m=3","uid="+uid,"wj=knots","tj=c","waj=m","tij=cm","odh=6","doh=19","fhours=72","hrsm=2","vt=forecasts","lng=es","idbs=1","p=WINDSPD,GUST,SMER,HTSGW,PERPW,DIRPW,TMPE,TCDC,APCP1s,RATING"].join("&");box.append(w)}}$("spotT").textContent="📍 Spot: "+($("lugar").selectedOptions[0]?.text||SP.nombre);({lat:LAT,lon:LON,corr:CORR}=SP);
   document.querySelectorAll("iframe.map").forEach(f=>{const u=new URL(f.src);for(const k of["lat","detailLat"])u.searchParams.set(k,LAT);for(const k of["lon","detailLon"])u.searchParams.set(k,LON);if(f.src!=u.href)f.src=u.href});H=null;M=null;$("upd").textContent="Cargando pronóstico…";
   const p=new URLSearchParams({latitude:LAT,longitude:LON,hourly:"wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation",models:Object.keys(MOD).join(","),wind_speed_unit:"kn",timezone:SP.tz,daily:"sunrise,sunset",forecast_days:5});
   try{
@@ -395,6 +464,7 @@ async function load(){
     {const R=await(await fetch("https://api.open-meteo.com/v1/forecast?"+p)).json();H=R.hourly;SOL={};
      const dl=R.daily||{},ks=Object.keys(dl),sr=dl[ks.find(k=>k.startsWith("sunrise"))]||[],ss=dl[ks.find(k=>k.startsWith("sunset"))]||[];
      (dl.time||[]).forEach((d,i)=>{const hm=s=>+s.slice(11,13)+s.slice(14,16)/60;if(sr[i]&&ss[i])SOL[d]=[hm(sr[i]),hm(ss[i])]})}
+    try{WX=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,cloud_cover,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=${encodeURIComponent(SP.tz)}&forecast_days=5`)).json()}catch(e){WX=null}
     try{M=(await(await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,sea_level_height_msl&timezone=${encodeURIComponent(SP.tz)}&forecast_days=5`)).json()).hourly;if(!SP.marea)M=null}catch(e){}if(SP.shn){try{M=mareaSHN(await(await fetch("marea_sf.json?d="+new Date().toISOString().slice(0,10))).json())}catch(e){M=null}}
     $("upd").textContent="Actualizado "+new Date().toLocaleString(window.LOC||"es-AR",{weekday:"short",hour:"2-digit",minute:"2-digit"});
     render();
@@ -448,10 +518,62 @@ setInterval(()=>H&&render(),300000);setInterval(load,1800000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dia=+b.dataset.i;render()}});
 for(const k of["kmin","kmax"])$(k).addEventListener("input",()=>{$("kref").value=$("kite").value});
-for(const k of["peso","kite","modelo","lineas","kmin","kmax"])$(k).addEventListener("input",()=>H&&render());
+for(const k of["peso","kite","modelo","lineas","kmin","kmax","quiver","estilo"])$(k).addEventListener("input",()=>{guardar();perfLine();H&&render()});
+$("estilo").addEventListener("change",()=>{guardar();perfLine();H&&render()});
+const PF=document.querySelector("details.perf"),cerrarCfg=()=>{if(!PF.open)return;PF.open=false;guardar();perfLine();scrollTo(0,0)};
+const abrirCfg=()=>{PF.open=true;PF.scrollTop=0;try{history.pushState({cfg:1},"")}catch(e){}};$("bCfg").onclick=abrirCfg;$("perfLine").onclick=abrirCfg;
+const salir=()=>{if(history.state?.cfg)history.back();else cerrarCfg()};$("cfgX").onclick=salir;$("cfgX2").onclick=salir;
+addEventListener("popstate",()=>{cerrarCfg();$("info").classList.remove("on")});addEventListener("keydown",e=>{if(e.key=="Escape"){if(PF.open)salir();else $("info").classList.remove("on")}});
+$("bInfo").onclick=e=>{e.preventDefault();$("info").classList.add("on")};$("infoX").onclick=()=>$("info").classList.remove("on");
+{const m=$("infoMas"),l=document.querySelector(".leg");if(l)m.append(l);const w=$("info").nextElementSibling;if(w&&w.classList.contains("links"))m.prepend(w)}
+function pintarEq(){let L=[];try{L=JSON.parse($("equipos").value||"[]")}catch(e){}
+  if(!L.length)L=((($("quiver").value||$("kite").value||"12")+"").match(/\d+(?:[.,]\d+)?/g)||["12"]).map(x=>({m:$("modelo").value,s:+x.replace(",",".")}));
+  const w=$("eq").value=="wing",ops=[...$("modelo").querySelectorAll("optgroup")].filter(o=>(o.label=="Wing foil")==w).map(o=>o.innerHTML).join("");
+  $("eqList").innerHTML=L.map(e=>`<div class="eqrow"><select>${ops}</select><input type="number" inputmode="decimal" step="0.5" value="${e.s}"><span>m</span><button type="button" title="Quitar">✕</button></div>`).join("");
+  [...$("eqList").children].forEach((r,i)=>{r.querySelector("select").value=L[i].m})}
+function leerEq(){const L=[...$("eqList").children].map(r=>({m:r.querySelector("select").value,s:+r.querySelector("input").value})).filter(e=>e.s>0);
+  $("equipos").value=JSON.stringify(L);$("quiver").value=L.map(e=>e.s).join(", ");const big=L.slice().sort((a,b)=>b.s-a.s)[0];if(big){$("modelo").value=big.m;$("kite").value=big.s}
+  guardar();perfLine();H&&render()}
+$("eqList").addEventListener("change",leerEq);$("eqList").addEventListener("input",e=>{if(e.target.tagName=="INPUT")leerEq()});
+$("eqList").addEventListener("click",e=>{if(e.target.tagName=="BUTTON"&&$("eqList").children.length>1){e.target.parentElement.remove();leerEq()}});
+$("eqAdd").onclick=()=>{let L=[];try{L=JSON.parse($("equipos").value||"[]")}catch(e){}L.push({m:L[0]?.m||$("modelo").value,s:$("eq").value=="wing"?4:9});$("equipos").value=JSON.stringify(L);pintarEq();leerEq()};
+$("perfil").addEventListener("change",()=>{pintarEq();perfLine()});
+$("eq").addEventListener("change",()=>{const w=$("eq").value=="wing";let L=[];try{L=JSON.parse($("equipos").value||"[]")}catch(e){}if(L.some(e=>e.m.startsWith("w_")!=w)){$("equipos").value="";$("quiver").value=""}pintarEq();leerEq()});
+pintarEq();
+const TBT={tt:["Twin tip","largo cm",138],surf:["Surf / direccional","pies",5.8],foil:["Foil","ala del. cm²",1000]};
+function pintarTb(){let L=[];try{L=JSON.parse($("tablas").value||"[]")}catch(e){}
+  $("tbList").innerHTML=L.map(b=>`<div class="eqrow"><select>${Object.entries(TBT).map(([k,v])=>`<option value="${k}"${k==b.t?" selected":""}>${v[0]}</option>`).join("")}</select><input type="number" inputmode="decimal" placeholder="${TBT[b.t][1]}" value="${b.t=="foil"?b.a??"":b.l??""}"><span class="sm">${TBT[b.t][1].split(" ").pop()}</span><button type="button">✕</button></div>`).join("")}
+function leerTb(){const L=[...$("tbList").children].map(r=>{const t=r.querySelector("select").value,x=+r.querySelector("input").value||"";return t=="foil"?{t,a:x}:{t,l:x}});$("tablas").value=JSON.stringify(L);guardar();perfLine();H&&render()}
+$("tbList").addEventListener("change",e=>{leerTb();if(e.target.tagName=="SELECT")pintarTb()});$("tbList").addEventListener("input",e=>{if(e.target.tagName=="INPUT")leerTb()});
+$("tbList").addEventListener("click",e=>{if(e.target.tagName=="BUTTON"){e.target.parentElement.remove();leerTb()}});
+$("tbAdd").onclick=()=>{let L=[];try{L=JSON.parse($("tablas").value||"[]")}catch(e){}L.push({t:L.some(b=>b.t=="tt")?"foil":"tt"});$("tablas").value=JSON.stringify(L);pintarTb();leerTb()};
+$("perfil").addEventListener("change",pintarTb);pintarTb();
+function perfLine(){const p=PERF[ACT]||{},q=(p.quiver||p.kite||"")+"";let L=[];try{L=JSON.parse(p.equipos||"[]")}catch(e){}const nm=m=>($("modelo").querySelector(`option[value="${m}"]`)?.text||"").replace(/ \(.*\)/,"").split(" ").slice(1).join(" ");$("perfLine").innerHTML=`👤 ${ACT=="Mi perfil"?"Creá tu perfil":ACT.replace(/</g,"")} · ${p.peso||"-"} kg · ${L.length?L.map(e=>nm(e.m)+" "+e.s).join(" · "):q.replace(/\s/g,"")||"-"} m · ${(()=>{let T=[];try{T=JSON.parse(p.tablas||"[]")}catch(e){}return T.length?T.map(b=>b.t=="foil"?"foil":b.t=="surf"?"surf":"twin tip").join(" + ")+" · ":""})()}${{normal:"Normal",tranquilo:"Tranquilo",overpower:"Overpower"}[p.estilo||"normal"]} <span style="color:var(--acc)">⚙️ cambiar</span>`}
+perfLine();
 document.querySelectorAll(".eqsel button").forEach(b=>b.addEventListener("click",()=>{if($("eq").value==b.dataset.eq)return;$("eq").value=b.dataset.eq;$("eq").dispatchEvent(new Event("change"))}));
 $("eq").addEventListener("change",()=>{ajEq(true);for(const i of["modelo","kite"]){$(i).dispatchEvent(new Event("input"));$(i).dispatchEvent(new Event("change"))}});
-$("lugar").addEventListener("change",load);
+/* BETA 08/12 (Martín): spots ordenados: últimos usados, más cerca tuyo (ubicación del celu), tu país; otros países solo si los pedís */
+const SPALL=[...$("lugar").querySelectorAll("optgroup")].flatMap(g=>[...g.children].map(o=>({v:o.value,t:o.text,g:g.label,p:g.label.split(" · ")[0].replace(/^\S+\s/,""),f:g.label.split(" ")[0]})));
+let VERTODO=false,POS=null;try{POS=JSON.parse(localStorage.getItem("k_pos"))}catch(e){}
+const kmA=(a,b,c,d)=>{const r=Math.PI/180;return 6371*Math.acos(Math.min(1,Math.sin(a*r)*Math.sin(c*r)+Math.cos(a*r)*Math.cos(c*r)*Math.cos((b-d)*r)))};
+function armarSpots(){const sel=$("lugar"),cur=sel.value||PERF[ACT]?.lugar||"mar",rec=(()=>{try{return JSON.parse(localStorage.getItem("k_spots_rec"))||[]}catch(e){return[]}})().filter(v=>SPOT[v]),
+    yo=SPALL.find(x=>x.v==cur),pais=$("pais").value||yo?.p||"Brasil",op=x=>`<option value="${x.v}">${x.t}${x.km!=null?" · "+(x.km<10?x.km.toFixed(1):x.km.toFixed(0))+" km":""}</option>`;
+  let h="";if(rec.length)h+=`<optgroup label="🕘 Últimos usados">${rec.slice(0,4).map(v=>op(SPALL.find(x=>x.v==v))).join("")}</optgroup>`;
+  if(POS){const c=SPALL.map(x=>({...x,km:kmA(POS[0],POS[1],SPOT[x.v].lat,SPOT[x.v].lon)})).sort((a,b)=>a.km-b.km).slice(0,5);h+=`<optgroup label="📍 Más cerca tuyo">${c.map(op).join("")}</optgroup>`}
+  const paises=[pais,...new Set(SPALL.map(x=>x.p))].filter((x,i,a)=>a.indexOf(x)==i);
+  for(const ps of paises){if(ps!=pais&&!VERTODO)continue;for(const g of new Set(SPALL.filter(x=>x.p==ps).map(x=>x.g)))h+=`<optgroup label="${g}">${SPALL.filter(x=>x.g==g).map(op).join("")}</optgroup>`}
+  h+=`<optgroup label="Más">${VERTODO?"":`<option value="__mas">🌍 Ver spots de otros países…</option>`}${POS?"":`<option value="__cerca">📍 Ordenar por cercanía (usa tu ubicación)</option>`}</optgroup>`;
+  sel.innerHTML=h;sel.value=cur;if(sel.value!=cur){sel.insertAdjacentHTML("afterbegin",op(yo||SPALL[0]));sel.value=cur}sel.dataset.prev=cur}
+const pedirPos=()=>new Promise(ok=>{if(!navigator.geolocation)return ok();navigator.geolocation.getCurrentPosition(p=>{POS=[p.coords.latitude,p.coords.longitude];try{localStorage.setItem("k_pos",JSON.stringify(POS))}catch(e){}ok()},()=>ok(),{maximumAge:36e5,timeout:15000})});
+$("lugar").addEventListener("change",async()=>{const sel=$("lugar"),v=sel.value;
+  if(v=="__mas"){VERTODO=true;sel.value=sel.dataset.prev;armarSpots();return}
+  if(v=="__cerca"){sel.value=sel.dataset.prev;await pedirPos();armarSpots();return}
+  let r=[];try{r=JSON.parse(localStorage.getItem("k_spots_rec"))||[]}catch(e){}r=[v,...r.filter(x=>x!=v)].slice(0,4);try{localStorage.setItem("k_spots_rec",JSON.stringify(r))}catch(e){}
+  armarSpots();guardar();load()});
+$("pais").addEventListener("change",armarSpots);$("perfil").addEventListener("change",armarSpots);
+armarSpots();if(!POS&&!localStorage.getItem("k_pos_pedido")){try{localStorage.setItem("k_pos_pedido","1")}catch(e){}pedirPos().then(armarSpots)}
+/* el selector de spot va en la pantalla principal, no escondido en el perfil */
+{const lb=$("lugar").closest("label");lb.className="spotSel";$("spotT").after(lb);$("spotT").style.display="none"}
 for(const k of["apellido","pais","idioma"])$(k).addEventListener("change",()=>{guardar();registrar()});
 load();
 }
