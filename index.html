@@ -107,28 +107,28 @@ const dirCumbuco=d=>(d>=50&&d<=120)?1:(d>=30&&d<=140)?.8:(d<=160||d>=330||d<30)?
 const mareaSHN=E=>{const ms=s=>Date.parse(s+":00Z"),P=E.map(([s,h])=>[ms(s),h]),time=[],lv=[];for(let x=Math.ceil(P[0][0]/36e5)*36e5;x<=P[P.length-1][0];x+=36e5){let i=P.findIndex(q=>q[0]>x);if(i<1)continue;const [ta,ha]=P[i-1],[tb,hb]=P[i],f=(x-ta)/(tb-ta);time.push(new Date(x).toISOString().slice(0,16));lv.push(Math.round((ha+(hb-ha)*(1-Math.cos(Math.PI*f))/2)*100)/100)}return{time,sea_level_height_msl:lv,wave_height:lv.map(()=>null)}};
 const dirAguila=d=>(d<=150)?1:(d>=330||d<=180)?.7:.1; // río al NE: N–E–SE bien, SO/O = offshore
 const dirPremia=d=>((d>=40&&d<=100)||(d>=170&&d<=250))?1:(d>100&&d<170)?.8:((d>=20&&d<40)||(d>250&&d<=280))?.5:.1; // costa mira al SE: tramontana/mestral = offshore
-const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
-  lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Laguna Cauípe"},
+const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:.88,obs:"SBFZ",tz:"America/Fortaleza",marea:true,cal:true,dir:dirCumbuco,nombre:"Cumbuco"},
+  lag:{lat:-3.648,lon:-38.772,corr:1.15,rel:.8,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Laguna Cauípe"},
   // Spots del Ceará (05/12): mismos parámetros de Cumbuco; ajuste en vivo con el aeropuerto más cercano (Fortaleza SBFZ / Jericoacoara SBJE)
-  futuro:{lat:-3.74,lon:-38.455,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Fortaleza (Praia do Futuro)"},
-  pecem:{lat:-3.545,lon:-38.83,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Pecém"},
-  taiba:{lat:-3.505,lon:-38.915,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Taíba"},
-  paracuru:{lat:-3.405,lon:-39.02,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Paracuru"},
-  lagoinha:{lat:-3.32,lon:-39.25,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Lagoinha"},
-  flecheiras:{lat:-3.217,lon:-39.27,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Flecheiras"},
-  mundau:{lat:-3.18,lon:-39.37,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Mundaú"},
-  icarai:{lat:-3.03,lon:-39.645,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Icaraí de Amontada"},
-  moitas:{lat:-3.0,lon:-39.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Moitas"},
-  guajiru:{lat:-2.89,lon:-39.905,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Ilha do Guajiru"},
-  prea:{lat:-2.817,lon:-40.418,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Preá"},
-  jeri:{lat:-2.795,lon:-40.505,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Jericoacoara (Malhada)"},
-  guriu:{lat:-2.836,lon:-40.586,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Guriú"},
-  tatajuba:{lat:-2.877,lon:-40.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Tatajuba"},
-  uruau:{lat:-4.25,lon:-38.15,corr:1.15,rel:0.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Lagoa do Uruaú"},
-  jijoca:{lat:-2.85,lon:-40.46,corr:1.15,rel:0.92,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Lagoa do Paraíso (Jijoca)"},
-  cverde:{lat:-4.34,lon:-37.99,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Prainha do Canto Verde"},
-  canoa:{lat:-4.53,lon:-37.69,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Canoa Quebrada"},
-  icapui:{lat:-4.7,lon:-37.35,corr:1.25,rel:1.03,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Icapuí"},
+  futuro:{lat:-3.74,lon:-38.455,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Fortaleza (Praia do Futuro)"},
+  pecem:{lat:-3.545,lon:-38.83,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Pecém"},
+  taiba:{lat:-3.505,lon:-38.915,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Taíba"},
+  paracuru:{lat:-3.405,lon:-39.02,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Paracuru"},
+  lagoinha:{lat:-3.32,lon:-39.25,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Lagoinha"},
+  flecheiras:{lat:-3.217,lon:-39.27,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Flecheiras"},
+  mundau:{lat:-3.18,lon:-39.37,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Mundaú"},
+  icarai:{lat:-3.03,lon:-39.645,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Icaraí de Amontada"},
+  moitas:{lat:-3.0,lon:-39.69,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Moitas"},
+  guajiru:{lat:-2.89,lon:-39.905,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Ilha do Guajiru"},
+  prea:{lat:-2.817,lon:-40.418,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Preá"},
+  jeri:{lat:-2.795,lon:-40.505,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Jericoacoara (Malhada)"},
+  guriu:{lat:-2.836,lon:-40.586,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Guriú"},
+  tatajuba:{lat:-2.877,lon:-40.69,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Tatajuba"},
+  uruau:{lat:-4.25,lon:-38.15,corr:1.15,rel:.8,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Lagoa do Uruaú"},
+  jijoca:{lat:-2.85,lon:-40.46,corr:1.15,rel:.8,tz:"America/Fortaleza",marea:false,cal:true,obs:"SBJE",dir:dirCumbuco,nombre:"Lagoa do Paraíso (Jijoca)"},
+  cverde:{lat:-4.34,lon:-37.99,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Prainha do Canto Verde"},
+  canoa:{lat:-4.53,lon:-37.69,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Canoa Quebrada"},
+  icapui:{lat:-4.7,lon:-37.35,corr:1.25,rel:.88,tz:"America/Fortaleza",marea:true,cal:true,obs:"SBFZ",dir:dirCumbuco,nombre:"Icapuí"},
   aguila:{wg:0,lat:-34.474,lon:-58.483,corr:1.1,rel:1.05,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:true,calf:"calib_SABE.json",dir:dirAguila,nombre:"El Águila (San Isidro)"},
   chascomus:{lat:-35.585,lon:-58.015,corr:1.1,rel:0.95,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:d=>1,nombre:"Laguna de Chascomús"},
   bosque:{wg:0,lat:-34.460,lon:-58.498,corr:1.1,rel:1.05,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:true,calf:"calib_SABE.json",dir:dirAguila,nombre:"Bosque Alegre (San Isidro)"},
@@ -158,6 +158,7 @@ const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:1.03,obs:"SBFZ",tz:"America
   gr_drepano:{lat:37.532,lon:22.89,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Drepano (Nafplio)"},
   gr_xylokastro:{lat:38.08,lon:22.63,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Xylokastro"},
   gr_epanomi:{lat:40.392,lon:22.902,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Epanomi (Tesalónica)"}};
+/* Martín 08/12: en el spot sopla ~12 % menos que en la medición de referencia (16–17 kn medidos, ~14 en Cumbuco) */
 const catV=(v,n)=>v<n*.867?0:v<n*.9?1:v<n*1.033?2:v<n*1.067?3:v<n*1.233?4:v<n*1.367?5:6; // Martín 05/12: ideal 16–18 (redondeado), pasado 18,5–20, volando 20+
 const STARS=k=>"★".repeat([1,2,3,4,5,3,1][k]);
 let LAT,LON,CORR,SP=SPOT.mar,SOL={},OBS=null;
@@ -289,8 +290,8 @@ function calc(){
   // Ajuste en vivo con el aeropuerto (SBFZ, cada 30 min): el pronóstico de las próximas 6 h se corre hacia lo medido, + mar abierto (rel)
   const OB=SP.obs&&OBS?(OBS[SP.obs]||(SP.obs=="SBFZ"&&OBS.hora?OBS:null)):null;
   if(OB?.hora){const e=out.find(o=>o.t==OB.hora);
-    if(e&&e.v>0){const ra=Math.min(1.5,Math.max(.75,OB.kn*SP.rel/e.v)),oh=e.h;
-      for(const o of out)if(o.t.slice(0,10)==OB.hora.slice(0,10)&&o.h>=oh){const k=1+(ra-1)*Math.max(0,1-(o.h-oh)/6);
+    if(e&&e.v>0){const ra=Math.min(1.2,Math.max(.85,OB.kn*SP.rel/e.v)),oh=e.h; /* Martín 08/12: la medición está lejos del spot: solo corrige a medias y se apaga en 4 h */
+      for(const o of out)if(o.t.slice(0,10)==OB.hora.slice(0,10)&&o.h>=oh){const k=1+(ra-1)*.5*Math.max(0,1-(o.h-oh)/4);
         o.v*=k;o.r*=k;for(const n in o.pm)o.pm[n]*=k;o.sc=score(o.v,o.r,o.d,o.ll,o.sp,o.marea,need,lag,top)}
       $("upd")&&($("upd").dataset.obs=`Medición real ${OB.hora.slice(11,16)}: ${OB.kn} kn`)}}
   // Pasos de 10 min: interpola entre horas para cortar ventanas por tiempo real, no por hora redonda
@@ -333,7 +334,7 @@ function render(){if(!H)return; /* otra carga en curso */
   const heroDe=(sg,desde)=>heroMin(sg,desde,3)||heroMin(sg,desde,2);
   const heroMin=(sg,desde,mn)=>{let mej=null,run=null;const cierra=()=>{if(run&&run.c.length>=2&&(!mej||run.val>mej.val))mej=run;run=null};
     for(const g of sg){const cc=desde!=null?g.c.filter(x=>x.h>=desde):g.c;if(!cc.length)continue;const r=g.rec,ok=!g.off&&r.c>=mn&&r.c<=4;
-      if(ok&&run&&run.id==r.id){run.c.push(...cc);run.val+=W5[r.c]*cc.length}else{cierra();if(ok)run={s:r.s,id:r.id,lbl:r.lbl,c:[...cc],val:W5[r.c]*cc.length}}}
+      if(ok&&run&&run.id==r.id){run.cm=Math.max(run.cm,r.c);run.c.push(...cc);run.val+=W5[r.c]*cc.length}else{cierra();if(ok)run={s:r.s,id:r.id,lbl:r.lbl,cm:r.c,c:[...cc],val:W5[r.c]*cc.length}}}
     cierra();return mej};
   const segD=segDe(fs),mej=heroDe(segD,esHoy?hHoy:null);
   let best=mej,prox="";
@@ -364,7 +365,7 @@ function render(){if(!H)return; /* otra carga en curso */
     return runs.reduce((a,r)=>!a||r.val>a.val?r:a,null)};
   const cartel=(r,d,enCurso)=>{const c=r.c,vm=c.reduce((a,x)=>a+x.v,0)/c.length,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length,
       pk=picos.find(p=>p.t.startsWith(d)&&p.h>=c[0].h&&p.h<=c[c.length-1].h+.17);
-    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${vm.toFixed(0)} kn${(w=>w?" · "+wxTxt(w):"")(wxDe(d,c[0].h,c[c.length-1].h))}${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
+    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${r.cm==2?`<div style="font-weight:800;font-size:18px;margin:-2px 0 4px">⚠️ Justito: hoy no hay nada mejor</div>`:""}${vm.toFixed(0)} kn${(w=>w?" · "+wxTxt(w):"")(wxDe(d,c[0].h,c[c.length-1].h))}${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
   {if(mej)$("hero").innerHTML=cartel(mej,dias[dia],esHoy&&mej.c[0].h<=hHoy+1/6);
    else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const m2=heroDe(segDe(out.filter(x=>x.t.startsWith(d))),null);if(m2){h=cartel(m2,d,false);break}}
      if(h)$("hero").innerHTML=h;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]),tOff=fs.length&&fs.every(OFF);$("hero").innerHTML=tOff?`<div class="hero no">⛔ Viento OFF todo el día<b>NO recomendable navegar</b></div>`:`<div class="hero no">Sin horario para tus ${EQ}s<b>${top?top.v.toFixed(0):"-"} kn máx</b>${top?`pico a las ${fmt(top.h)}`:""}</div>`}}}
@@ -418,10 +419,10 @@ function render(){if(!H)return; /* otra carga en curso */
      const mt=n.marea!=null&&!lag?`<div><span>Marea</span><b style="font-size:20px">🌊 ${n.marea>0?"+":""}${n.marea.toFixed(1)} m</b>${n.tend<-.05?"bajando ↓":n.tend>.05?"subiendo ↑":"estable"}</div>`:"";
      // Viento ahora: la media hora siguiente a la medición real se usa esa; después, el pronóstico calibrado. Un solo tamaño: el recomendado.
      const O=SP.obs&&OBS?(OBS[SP.obs]||(SP.obs=="SBFZ"&&OBS.hora?OBS:null)):null,oh=O?.hora?.startsWith(hoyD)?O.hora.slice(11,16):null,
-       mi=oh?Math.round((hh-(+oh.slice(0,2)))*60):999,real=mi>=0&&mi<=30,
+       mi=oh?Math.round((hh-(+oh.slice(0,2)))*60):999,real=false&&mi>=0&&mi<=30, /* nunca reemplaza al pronóstico del spot */
        V=real?O.kn*SP.rel:n.v,R=real?(O.racha?O.racha*SP.rel:V*n.r/Math.max(n.v,1)):n.r,D=real&&typeof O.dir=="number"?O.dir:n.d,
        Vt=Math.round(V),segH=esHoy?segD:segDe(arr),gN=segH.find(g=>g.c[0].h<=hh&&g.c[g.c.length-1].h+1/6>hh)||null,mH=esHoy?mej:heroDe(segH,hh-1/6),cv=gN&&!gN.off?gN.rec.c:0,EQN=EQ=="wing"?"Wing":"Kite";
-     $("ahora").innerHTML=`<div style="font-weight:800;font-size:18px;margin:12px 0 -4px">🕒 AHORA · ${fmt(hh)}</div><div class="now"><div><span>Viento</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b>ráf. ${R.toFixed(0)} · ${rumbo(D)}${mt?mt.replace("<div>",'<div class="mt2">'):""}</div><div><span>Dirección</span>${rosa(D,V,R)}${(w=>w?`<div class="wxN">${w.ic} ${w.tx}<b>${w.T}°</b></div>`:"")(wxDe(hoyD,hh,hh))}</div><div id="recK">${recPanel(gN,mH,hh)}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"+(O?.hora?" · última calibración real "+(O.hora.startsWith(hoyD)?"":O.hora.slice(8,10)+"/"+O.hora.slice(5,7)+" ")+O.hora.slice(11,16):"")}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
+     $("ahora").innerHTML=`<div style="font-weight:800;font-size:18px;margin:12px 0 -4px">🕒 AHORA · ${fmt(hh)}</div><div class="now"><div><span>Viento</span><b style="color:${["#ffffff","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"][cv]}">${V.toFixed(0)}<small> kn</small></b><span style="display:block;font-weight:700;color:var(--ink)">≈ ${Math.max(0,Math.round(V-Math.min(2,Math.max(1,n.sp/2))))}–${Math.round(V+Math.min(2,Math.max(1,n.sp/2)))} kn</span>ráf. ${R.toFixed(0)} · ${rumbo(D)}${mt?mt.replace("<div>",'<div class="mt2">'):""}</div><div><span>Dirección</span>${rosa(D,V,R)}${(w=>w?`<div class="wxN">${w.ic} ${w.tx}<b>${w.T}°</b></div>`:"")(wxDe(hoyD,hh,hh))}</div><div id="recK">${recPanel(gN,mH,hh)}</div></div><div class="sm" style="margin:-4px 0 8px">${real?`📡 Medición real ${oh}`:"📡 Pronóstico calibrado"+(O?.hora?" · última calibración real "+(O.hora.startsWith(hoyD)?"":O.hora.slice(8,10)+"/"+O.hora.slice(5,7)+" ")+O.hora.slice(11,16):"")}. Se actualiza una vez por hora.${SP.vivo?` Medición en vivo: <a href="${SP.vivo[0]}" target="_blank" rel="noopener" style="color:var(--acc)">${SP.vivo[1]}</a>`:""}</div>`}
    else $("ahora").innerHTML=""}
   if(lag||!SP.marea)$("mareas").innerHTML=`<div class="mar sm">${lag?"🏝️ Laguna: sin marea":"🌊 Marea casi nula en este spot (Mediterráneo): no se tiene en cuenta"}</div>`;
   else if(!$("mareas").querySelector("svg"))$("mareas").innerHTML=`<div class="mar"><b>🌊 Marea del día</b><div class="tfig" id="tf1"></div></div>`;
