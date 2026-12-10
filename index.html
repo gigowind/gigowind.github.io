@@ -173,7 +173,7 @@ let H=null,M=null,dia=0,CAL=null,WX=null;
 const wxDe=(d,h0,h1)=>{const H2=WX?.hourly;if(!H2)return null;const J=H2.time.map((t,j)=>[t,j]).filter(([t])=>t.startsWith(d)&&+t.slice(11,13)>=Math.floor(h0)&&+t.slice(11,13)<=Math.max(Math.floor(h0),Math.floor(h1))).map(q=>q[1]);if(!J.length)return null;
   const m=k=>J.reduce((a,j)=>a+(H2[k][j]??0),0)/J.length,cc=m("cloud_cover"),pp=Math.max(...J.map(j=>H2.precipitation_probability[j]??0));
   return{T:Math.round(m("temperature_2m")),C:Math.round(cc),P:pp,ic:pp>=50?"🌧️":cc<25?"☀️":cc<55?"🌤️":cc<85?"⛅":"☁️",tx:pp>=50?"Lluvia":cc<25?"Soleado":cc<55?"Algo nublado":cc<85?"Nublado":"Cubierto"}};
-const wxTxt=w=>w?`${w.ic} ${w.T}°${w.P>=30?" · 🌧 "+w.P+"%":""}`:"";
+const wxTxt=w=>w?`${w.ic} ${w.T}°`:"";
 const WIC=c=>c==null?"":c==0?"☀️":c<=2?"🌤️":c==3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️",WTX=c=>c==0?"Despejado":c<=2?"Algo nublado":c==3?"Nublado":c<=48?"Niebla":c<=57?"Llovizna":c<=67?"Lluvia":c<=82?"Chaparrones":"Tormenta";
 
 // Kite o Wing: cada uno con sus equipos, tamaños y cálculo
