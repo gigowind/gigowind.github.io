@@ -58,7 +58,7 @@ details.adv{background:#062c3d;border-radius:12px;padding:8px 10px}details.adv>s
 .volver{flex-basis:100%;background:var(--acc);color:#03141c;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:800;margin-top:8px;cursor:pointer}
 .clima{background:linear-gradient(160deg,#11506b,#072a3a);border:1px solid rgba(255,255,255,.07);box-shadow:0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;margin:8px 0}.cl1{font-size:15px}.clh{display:flex;justify-content:space-between;margin-top:8px;text-align:center;font-size:20px}.clh span,.clh small{display:block;font-size:11px;color:var(--mut)}.clh b{display:block;font-size:15px}
 .wxN{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink)}.wxN b{display:inline!important;font-size:18px!important;margin-left:4px}
-.seg{padding:12px 14px!important}.seg .lbl{font-size:18px!important}.seg .kn{font-size:28px!important}.seg .kn .sm{font-size:16px!important}.seg>.sm{font-size:16px!important;color:#c9e2ea!important;line-height:1.5}.seg .hr b{font-size:20px!important}
+.seg{padding:12px 14px!important}.seg .lbl{font-size:18px!important}.seg .kn{font-size:40px!important}.seg .kn .sm{font-size:16px!important}.seg>.sm{font-size:16px!important;color:#c9e2ea!important;line-height:1.5}.seg .hr b{font-size:20px!important}
 .now .mt2{width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);box-shadow:none!important;background:none!important;border-radius:0!important}.now .mt2 b{font-size:18px!important}
 .hero .tam{font-size:32px;font-weight:900;color:#062c3d;margin:2px 0 4px}
 </style></head><body>
@@ -132,8 +132,8 @@ const SPOT={mar:{lat:-3.615,lon:-38.73,corr:1.25,rel:.88,obs:"SBFZ",tz:"America/
   aguila:{wg:0,lat:-34.474,lon:-58.483,corr:1.1,rel:1.05,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:true,calf:"calib_SABE.json",dir:dirAguila,nombre:"El Águila (San Isidro)"},
   chascomus:{lat:-35.585,lon:-58.015,corr:1.1,rel:0.95,tz:"America/Argentina/Buenos_Aires",marea:false,cal:false,dir:d=>1,nombre:"Laguna de Chascomús"},
   bosque:{wg:0,lat:-34.460,lon:-58.498,corr:1.1,rel:1.05,tz:"America/Argentina/Buenos_Aires",marea:true,shn:true,cal:true,calf:"calib_SABE.json",dir:dirAguila,nombre:"Bosque Alegre (San Isidro)"},
-  premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:false,dir:dirPremia,nombre:"Port de Premià de Mar"},
-  castelldefels:{lat:41.266,lon:1.985,corr:1.1,rel:1.05,tz:"Europe/Madrid",marea:false,cal:true,calf:"calib_LEBL.json",obs:"LEBL",vivo:["https://www.windguru.cz/station/868","estación Bunker (en el spot)"],dir:d=>(d>=90&&d<=250)?1:((d>=60&&d<90)||(d>250&&d<=280))?.6:.1,nombre:"Castelldefels (Barcelona)"},
+  premia:{lat:41.488,lon:2.372,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:true,calf:"calib_XEMA_YV.json",dir:dirPremia,nombre:"Port de Premià de Mar"},
+  castelldefels:{lat:41.266,lon:1.985,corr:1.1,rel:1,tz:"Europe/Madrid",marea:false,cal:true,calf:"calib_XEMA_YY.json",obs:"LEBL",vivo:["https://www.windguru.cz/station/868","estación Bunker (en el spot)"],dir:d=>(d>=90&&d<=250)?1:((d>=60&&d<90)||(d>250&&d<=280))?.6:.1,nombre:"Castelldefels (Barcelona)"},
   holbox:{lat:21.519,lon:-87.399,corr:1.2,rel:1.15,tz:"America/Cancun",marea:true,cal:true,calf:"calib_MMUN.json",obs:"MMUN",dir:d=>1,nombre:"Holbox (Punta Cocos)"},
   gr_prasonisi:{lat:35.884,lon:27.76,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Prasonisi (Rodas)"},
   gr_theologos:{lat:36.38,lon:27.945,corr:1.1,rel:1,tz:"Europe/Athens",marea:false,cal:false,dir:d=>1,nombre:"Theologos (Rodas)"},
@@ -173,7 +173,7 @@ let H=null,M=null,dia=0,CAL=null,WX=null;
 const wxDe=(d,h0,h1)=>{const H2=WX?.hourly;if(!H2)return null;const J=H2.time.map((t,j)=>[t,j]).filter(([t])=>t.startsWith(d)&&+t.slice(11,13)>=Math.floor(h0)&&+t.slice(11,13)<=Math.max(Math.floor(h0),Math.floor(h1))).map(q=>q[1]);if(!J.length)return null;
   const m=k=>J.reduce((a,j)=>a+(H2[k][j]??0),0)/J.length,cc=m("cloud_cover"),pp=Math.max(...J.map(j=>H2.precipitation_probability[j]??0));
   return{T:Math.round(m("temperature_2m")),C:Math.round(cc),P:pp,ic:pp>=50?"🌧️":cc<25?"☀️":cc<55?"🌤️":cc<85?"⛅":"☁️",tx:pp>=50?"Lluvia":cc<25?"Soleado":cc<55?"Algo nublado":cc<85?"Nublado":"Cubierto"}};
-const wxTxt=w=>w?`${w.ic} ${w.T}° · ☁️ ${w.C}%${w.P>=30?" · 🌧 "+w.P+"%":""}`:"";
+const wxTxt=w=>w?`${w.ic} ${w.T}°${w.P>=30?" · 🌧 "+w.P+"%":""}`:"";
 const WIC=c=>c==null?"":c==0?"☀️":c<=2?"🌤️":c==3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️",WTX=c=>c==0?"Despejado":c<=2?"Algo nublado":c==3?"Nublado":c<=48?"Niebla":c<=57?"Llovizna":c<=67?"Lluvia":c<=82?"Chaparrones":"Tormenta";
 
 // Kite o Wing: cada uno con sus equipos, tamaños y cálculo
@@ -365,7 +365,7 @@ function render(){if(!H)return; /* otra carga en curso */
     return runs.reduce((a,r)=>!a||r.val>a.val?r:a,null)};
   const cartel=(r,d,enCurso)=>{const c=r.c,vm=c.reduce((a,x)=>a+x.v,0)/c.length,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length,
       pk=picos.find(p=>p.t.startsWith(d)&&p.h>=c[0].h&&p.h<=c[c.length-1].h+.17);
-    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${r.cm==2?`<div style="font-weight:800;font-size:18px;margin:-2px 0 4px">⚠️ Justito: hoy no hay nada mejor</div>`:""}${vm.toFixed(0)} kn${(w=>w?" · "+wxTxt(w):"")(wxDe(d,c[0].h,c[c.length-1].h))}${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
+    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${r.cm==2?`<div style="font-weight:800;font-size:18px;margin:-2px 0 4px">⚠️ Justito: hoy no hay nada mejor</div>`:""}<div style="font-size:44px;font-weight:900;line-height:1;margin:4px 0 2px">${vm.toFixed(0)}<span style="font-size:20px;font-weight:700"> kn</span>${(w=>w?`<span style="font-size:15px;font-weight:700"> · ${wxTxt(w)}</span>`:"")(wxDe(d,c[0].h,c[c.length-1].h))}</div>${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
   {if(mej)$("hero").innerHTML=cartel(mej,dias[dia],esHoy&&mej.c[0].h<=hHoy+1/6);
    else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const m2=heroDe(segDe(out.filter(x=>x.t.startsWith(d))),null);if(m2){h=cartel(m2,d,false);break}}
      if(h)$("hero").innerHTML=h;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]),tOff=fs.length&&fs.every(OFF);$("hero").innerHTML=tOff?`<div class="hero no">⛔ Viento OFF todo el día<b>NO recomendable navegar</b></div>`:`<div class="hero no">Sin horario para tus ${EQ}s<b>${top?top.v.toFixed(0):"-"} kn máx</b>${top?`pico a las ${fmt(top.h)}`:""}</div>`}}}
