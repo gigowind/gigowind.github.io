@@ -60,6 +60,7 @@ details.adv{background:#062c3d;border-radius:12px;padding:8px 10px}details.adv>s
 .wxN{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink)}.wxN b{display:inline!important;font-size:18px!important;margin-left:4px}
 .seg{padding:12px 14px!important}.seg .lbl{font-size:18px!important}.seg .kn{font-size:40px!important}.seg .kn .sm{font-size:16px!important}.seg>.sm{font-size:16px!important;color:#c9e2ea!important;line-height:1.5}.seg .hr b{font-size:20px!important}
 .now .mt2{width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);box-shadow:none!important;background:none!important;border-radius:0!important}.now .mt2 b{font-size:18px!important}
+.sem{background:var(--card);border-radius:16px;padding:10px 12px;margin:10px 0 14px;box-shadow:0 6px 14px rgba(0,0,0,.25)}.semT{font-size:17px;font-weight:800;margin:2px 2px 6px}.semR{display:grid;grid-template-columns:92px 1fr auto;gap:4px 10px;align-items:center;padding:8px 8px;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}.semR.top{background:rgba(6,214,160,.18);border-radius:12px;border-top-color:transparent}.semR.sel .semD{color:var(--acc)}.semD{font-weight:800;font-size:15px}.semH{font-weight:700;font-size:15px}.semK{font-size:28px;font-weight:900;line-height:1;text-align:right}.semK small{font-size:13px;font-weight:700}.semE{grid-column:2/4;font-size:14px;opacity:.9}
 .hero .tam{font-size:32px;font-weight:900;color:#062c3d;margin:2px 0 4px}
 </style></head><body>
 <h1><img src="logo-encabezado.png" alt="" style="width:44px;height:44px;border-radius:10px;vertical-align:-9px;margin-right:8px">GigoWind <span style="font-weight:600;color:#9cc3d3">Forecast</span><button class="gear" id="bCfg" type="button" title="Mi perfil y equipo">⚙️</button></h1>
@@ -81,7 +82,7 @@ details.adv{background:#062c3d;border-radius:12px;padding:8px 10px}details.adv>s
 </div></details>
 <div id="ahora"></div>
 <div class="tabs" id="tabs"></div><div id="clima" style="display:none"></div>
-<div id="hero"></div>
+<div id="hero"></div><div id="wtab"></div>
 <h2>Ventanas de tiempo</h2>
 <div class="ley"><span style="background:#7d8b96">No sopla</span><span style="background:#ffd166">Justito</span><span style="background:#a7e163">Bueno</span><span style="background:#06d6a0">Ideal</span><span style="background:#c77dff">Pasado</span><span style="background:#ef476f">Volando</span><span style="background:#5c677d">⛔ OFF</span></div>
 <div class="sm" style="margin-bottom:6px">El día cortado en tramos según el viento para tu equipo · 💨 viento al inicio→fin del tramo · r = ráfaga · 🌊 marea al inicio→fin · 🌧 lluvia.</div>
@@ -431,8 +432,9 @@ function render(){if(!H)return; /* otra carga en curso */
       if((b>=a&&b>c2)||(b<=a&&b<c2)){const den=a-2*b+c2,off=den?(a-c2)/(2*den):0;ev.push({t:Date.parse(M.time[i])+off*36e5,h:+M.time[i].slice(11,13)+off,v:b-(a-c2)*off/4,alta:b>c2})}}
     TIDE={pts:M.time.map((t,i)=>[Date.parse(t),M.sea_level_height_msl[i]]).filter(p=>p[1]!=null),ev,dia:dias[dia]};
     dibujarMareas()}  {const bs=dias.map((d,i)=>i==dia?mej:heroDe(segDe(out.filter(x=>x.t.startsWith(d))),d==fechaLocal(ahora)?hHoy:null));WD={dias,out,need,top,best:bs};
-   if($("wtab"))$("wtab").innerHTML=`<table class="tm"><tr><th>Día</th><th>Mejor momento</th><th>Viento</th></tr>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),dt=new Date(d+"T12:00");
-     return`<tr${i==dia?" class=hoy":""}><td><b>${i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]+" "+d.slice(8)}</b></td><td>${b?`<b>${fmt(b.c[0].h)}–${fin(b.c)}</b> <span class="sm">nota ${Math.max(...b.c.map(q=>q.sc))}</span>`:`<span class="sm">no hay</span>`}</td><td><b style="font-size:18px">${mxv.v.toFixed(0)}</b> kn <span class="sm">máx ${fmt(mxv.h)} · ${rumbo(mxv.d)}</span></td></tr>`}).join("")+`</table>`;
+   if($("wtab")){const bi=bs.reduce((a,b,i)=>b&&(a<0||b.val>bs[a].val)?i:a,-1),nomS=i=>{const dt=new Date(dias[i]+"T12:00");return i==0?"Hoy":i==1?"Mañana":nd[dt.getDay()]+" "+dias[i].slice(8)};
+     $("wtab").innerHTML=`<div class="sem"><div class="semT">🗓️ Tu semana</div>`+dias.map((d,i)=>{const f=out.filter(x=>x.t.startsWith(d)),b=bs[i],mxv=f.reduce((a,q)=>q.v>a.v?q:a,f[0]),vm=b?b.c.reduce((a,x)=>a+x.v,0)/b.c.length:0;
+       return`<div class="semR${i==bi?" top":""}${i==dia?" sel":""}" onclick="document.querySelector('#tabs button:nth-child(${i+1})')?.click();document.getElementById('tabs').scrollIntoView({behavior:'smooth'})"><span class="semD">${i==bi?"⭐ ":""}<span>${nomS(i)}</span></span>${b?`<span class="semH">${fmt(b.c[0].h)} – ${fin(b.c)}</span><span class="semK">${vm.toFixed(0)}<small> kn</small></span><span class="semE">🏄 ${b.lbl||b.s+" m"}${b.cm==2?" · <span>Justito</span>":""}</span>`:`<span class="semH sm">no hay</span><span class="semK" style="opacity:.5">${mxv?mxv.v.toFixed(0):"-"}<small> kn máx</small></span>`}</div>`}).join("")+`</div>`}
    vientoDias()}
   const cat=f=>catV(Math.round(f.v),need) /* Martín 06/12: los kn no se tocan por la marea */,NOM=["No sopla, cambiá de plan","Flojo, esperá","Justito","Bueno","Ideal","Pasado, cambiá de tamaño de "+EQ,"Salís volando"],CC=["#7d8b96","#f8961e","#ffd166","#a7e163","#06d6a0","#c77dff","#ef476f"];
   const pk=v=>Math.min(1,Math.max(0,(v-10)/16)),anchoKn=v=>Math.max(6,pk(v)*100); // barra proporcional a los nudos: 10 kn = mínima, 26 kn = entera
