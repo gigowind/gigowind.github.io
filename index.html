@@ -16,8 +16,8 @@ h1{font-size:26px;margin:4px 0 2px}.mut{color:var(--mut);font-size:13px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
 .tabs button{flex:none;border:0;border-radius:20px;padding:10px 14px;background:var(--card);color:var(--ink);font-size:15px}
 .tabs button.on{background:var(--acc);color:#000;font-weight:700}
-.hero{background:linear-gradient(135deg,#118ab2,#06d6a0);border-radius:18px;padding:16px;color:#022;margin:10px 0}
-.hero b{font-size:30px;display:block;line-height:1.1}.hero.no{background:linear-gradient(135deg,#6c7a89,#9aa8b5)}
+.hero{background:linear-gradient(135deg,#118ab2,#06d6a0);border-radius:16px;padding:10px 14px;color:#022;margin:8px 0;font-size:14px}
+.hero b{font-size:22px;display:block;line-height:1.1}.hero.no{background:linear-gradient(135deg,#6c7a89,#9aa8b5)}
 .h{display:grid;grid-template-columns:44px 1fr 74px 60px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #0f4a63}
 .bar{height:26px;border-radius:7px;display:flex;align-items:center;padding-left:8px;font-weight:700;color:#000;font-size:14px;white-space:nowrap}
 .arr{display:inline-block;font-weight:900}.sm{font-size:12px;color:var(--mut)}
@@ -61,7 +61,7 @@ details.adv{background:#062c3d;border-radius:12px;padding:8px 10px}details.adv>s
 .seg{padding:12px 14px!important}.seg .lbl{font-size:18px!important}.seg .kn{font-size:40px!important}.seg .kn .sm{font-size:16px!important}.seg>.sm{font-size:16px!important;color:#c9e2ea!important;line-height:1.5}.seg .hr b{font-size:20px!important}
 .now .mt2{width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);box-shadow:none!important;background:none!important;border-radius:0!important}.now .mt2 b{font-size:18px!important}
 .sem{background:var(--card);border-radius:16px;padding:10px 12px;margin:10px 0 14px;box-shadow:0 6px 14px rgba(0,0,0,.25)}.semT{font-size:17px;font-weight:800;margin:2px 2px 6px}.semR{display:grid;grid-template-columns:92px 1fr auto;gap:4px 10px;align-items:center;padding:8px 8px;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}.semR.top{background:rgba(6,214,160,.18);border-radius:12px;border-top-color:transparent}.semR.sel .semD{color:var(--acc)}.semD{font-weight:800;font-size:15px}.semH{font-weight:700;font-size:15px}.semK{font-size:28px;font-weight:900;line-height:1;text-align:right}.semK small{font-size:13px;font-weight:700}.semE{grid-column:2/4;font-size:14px;opacity:.9}
-.hero .tam{font-size:32px;font-weight:900;color:#062c3d;margin:2px 0 4px}
+.hero .tam{font-size:22px;font-weight:900;color:#062c3d;margin:2px 0 2px}
 </style></head><body>
 <h1><img src="logo-encabezado.png" alt="" style="width:44px;height:44px;border-radius:10px;vertical-align:-9px;margin-right:8px">GigoWind <span style="font-weight:600;color:#9cc3d3">Forecast</span><button class="gear" id="bCfg" type="button" title="Mi perfil y equipo">⚙️</button></h1>
 
@@ -255,9 +255,10 @@ function calc(){
     if(cand.length==1)return cand[0];
     if(ESTILO=="tranquilo")return cand[cand.length-1];if(ESTILO=="overpower")return cand[0];
     const tc=Math.max(...cand.map(x=>x.c));return cand.find(x=>x.c==tc)};/* normal: el de mejor categoría; empate: el de más potencia */
+  window.kNom=s=>{let L=[];try{L=JSON.parse($("equipos").value||"[]")}catch(e){}const e=L.find(x=>x.s==s);return e?($("modelo").querySelector(`option[value="${e.m}"]`)?.text||"").replace(/ \(.*\)/,"").trim():""}; /* Martín 13/12: «Usá tu North Orbit 12 m» */
   window.recEq=(v,off)=>{if(off)return{s:null,c:-1,id:"off"};const all=[];for(const s of QV)for(const b of TB){const n=needS(s)*fb(b);all.push({s,b,n,pw:s/fb(b)**2,c:catV(v,n)})}
     const ok=r=>r&&r.c>=2&&r.c<=4;let r=elige(all.filter(x=>x.b.t!="foil"));if(!ok(r)){const r2=elige(all.filter(x=>x.b.t=="foil"));if(ok(r2)||!r)r=r2}
-    const mb=TB.length>1&&tbN(r.b);r.lbl=r.s+" m"+(mb?" + "+tbN(r.b):"");r.id=r.s+"|"+TB.indexOf(r.b);return r};
+    const mb=TB.length>1&&tbN(r.b);r.lbl=(kNom(r.s)?kNom(r.s)+" ":"")+r.s+" m"+(mb?" + "+tbN(r.b):"");r.id=r.s+"|"+TB.indexOf(r.b);return r};
   window.recPanel=(g,m,hh)=>{const big=QV[0],chico=QV[QV.length-1],esp=m&&m.c[0].h>hh+1/6?"o esperá a las "+fmt(m.c[0].h):"";
     if(!g)return`<span>Kite recomendado</span>`;const N=["No sopla","Flojo","Justito","Bueno","Ideal","Pasado","Volando"],r=g.rec;
     const nm=s=>{let L=[];try{L=JSON.parse($("equipos").value||"[]")}catch(e){}const e=L.find(x=>x.s==s);return e?($("modelo").querySelector(`option[value="${e.m}"]`)?.text||"").replace(/ \(.*\)/,""):""};
@@ -366,7 +367,7 @@ function render(){if(!H)return; /* otra carga en curso */
     return runs.reduce((a,r)=>!a||r.val>a.val?r:a,null)};
   const cartel=(r,d,enCurso)=>{const c=r.c,vm=c.reduce((a,x)=>a+x.v,0)/c.length,tr=c.reduce((a,x)=>a+(x.tend||0),0)/c.length,
       pk=picos.find(p=>p.t.startsWith(d)&&p.h>=c[0].h&&p.h<=c[c.length-1].h+.17);
-    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${r.cm==2?`<div style="font-weight:800;font-size:18px;margin:-2px 0 4px">⚠️ Justito: hoy no hay nada mejor</div>`:""}<div style="font-size:44px;font-weight:900;line-height:1;margin:4px 0 2px">${vm.toFixed(0)}<span style="font-size:20px;font-weight:700"> kn</span>${(w=>w?`<span style="font-size:15px;font-weight:700"> · ${wxTxt(w)}</span>`:"")(wxDe(d,c[0].h,c[c.length-1].h))}</div>${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
+    return`<div class="hero">${enCurso?"🟢 ":""}Mejor momento · ${nomDia(d)}${enCurso?" · ahora":""}<b>${fmt(c[0].h)} – ${fin(c)}</b><div class="tam">🏄 Usá tu ${r.lbl||r.s+" m"}</div>${r.cm==2?`<div style="font-weight:800;font-size:18px;margin:-2px 0 4px">⚠️ Justito: hoy no hay nada mejor</div>`:""}<div style="font-size:38px;font-weight:900;line-height:1;margin:2px 0 0">${vm.toFixed(0)}<span style="font-size:20px;font-weight:700"> kn</span>${(w=>w?`<span style="font-size:15px;font-weight:700"> · ${wxTxt(w)}</span>`:"")(wxDe(d,c[0].h,c[c.length-1].h))}</div>${LGv||c[0].marea==null?"":" · marea "+(tr<-.1?"↓":tr>.1?"↑":"=")}${pk?` · 🌊 Pico de marea alta ${fmt(pk.h)}`:""}${(()=>{const ss=SOL[d]?.[1];return ss&&c[c.length-1].h+1/6>=ss-.5?`<div style="font-weight:800;margin-top:4px">🌇 Salí antes del sunset ${fmt(ss)}</div>`:""})()}</div>`};
   {if(mej)$("hero").innerHTML=cartel(mej,dias[dia],esHoy&&mej.c[0].h<=hHoy+1/6);
    else{let h="";if(esHoy)for(const d of dias){if(d<=dias[dia])continue;const m2=heroDe(segDe(out.filter(x=>x.t.startsWith(d))),null);if(m2){h=cartel(m2,d,false);break}}
      if(h)$("hero").innerHTML=h;else{const top=fs.reduce((a,b)=>b.v>a.v?b:a,fs[0]),tOff=fs.length&&fs.every(OFF);$("hero").innerHTML=tOff?`<div class="hero no">⛔ Viento OFF todo el día<b>NO recomendable navegar</b></div>`:`<div class="hero no">Sin horario para tus ${EQ}s<b>${top?top.v.toFixed(0):"-"} kn máx</b>${top?`pico a las ${fmt(top.h)}`:""}</div>`}}}
