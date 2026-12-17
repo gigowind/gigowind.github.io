@@ -633,7 +633,7 @@ load();
   $i("bComp").onclick=async()=>{const L=TXT[window.LANG]?window.LANG:"es",
       txt=TXT[L].join("\n")+(L=="en"?"":"\n\n— English —\n\n"+TXT.en.slice(1).join("\n"))+"\n\n👉 https://gigowind.github.io"; /* link solo y al final: WhatsApp lo pinta azul y se toca */
     if(navigator.share){let d={title:"GigoWind Forecast",text:txt};
-      try{const b=await (await fetch("guia/gigowind_compartir.jpg?v=2")).blob(),f=new File([b],"GigoWind.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){} /* la captura va con el texto */
+      try{const b=await (await fetch("guia/gigowind_compartir.jpg?v=3")).blob(),f=new File([b],"GigoWind.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){} /* la captura va con el texto */
       try{await navigator.share(d)}catch(e){}return}
     open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
 })();
