@@ -1,8 +1,10 @@
 /* Skins de GigoWind . laguna = claro, de día; profundo = oscuro, de noche */
 html[data-skin]{--r:22px;--f:Geist,"Segoe UI Variable Display",Roboto,system-ui,sans-serif;--fn:var(--f)}
 html[data-skin=laguna]{--bg:#e6f3f2;--card:#fff;--card2:#d9ecec;--ink:#06303f;--mut:#4a6f7c;--acc:#0b7285;--onacc:#fff;--hero:#0b6b7d;--onhero:#fff;--sun:#ffc233;--line:#06303f1f;--dial:#eef8f7;--sh:0 1px 2px #06303f14,0 8px 24px #06303f14}
-html[data-skin=profundo]{--bg:#03151d;--card:#0a2733;--card2:#123845;--ink:#eef9fa;--mut:#8db4c0;--acc:#1fe0b3;--onacc:#03151d;--hero:#1fe0b3;--onhero:#03222b;--sun:#ffd166;--line:#ffffff17;--dial:#061c26;--sh:none}
+html[data-skin=profundo]{--bg:#0b5f74;--card:#04303fa8;--card2:#ffffff24;--ink:#f3fcfb;--mut:#b9dfe3;--acc:#1fe0b3;--onacc:#03222b;--hero:#1fe0b3;--onhero:#03222b;--sun:#ffd166;--line:#ffffff24;--dial:#03283599;--sh:none}
 html[data-skin]{background:var(--bg)}
+/* Martín 01/01: la oscura va en verde agua, no en negro */
+html[data-skin=profundo]{background:linear-gradient(175deg,#08445a 0%,#0a7f8e 60%,#128a80 100%) fixed;min-height:100%}html[data-skin=profundo] body{background:none}
 html[data-skin] body{font-family:var(--f);font-size:16px}
 html[data-skin=laguna]{color-scheme:light}
 /* encabezado */
@@ -68,7 +70,7 @@ html[data-skin=laguna] :is(b,span,.lbl):is([style*="color:#7d8b96"],[style*="col
 html[data-skin=laguna] b[style*="color:#ffffff"]{color:var(--ink)!important}
 html[data-skin=laguna] .now text[fill="#06d6a0"]{fill:#007a5e}html[data-skin=laguna] .now text[fill="#ffd166"]{fill:#9a6400}html[data-skin=laguna] .now line[stroke="#3b5566"]{stroke:#c3d8da}
 html[data-skin=laguna] #mareas rect{fill:#0b728512}html[data-skin=laguna] #mareas line[stroke="#ffd166"]{stroke:#e09a00}
-html[data-skin=profundo] .lbl[style*="color:#7d8b96"]{color:#9fb3bd!important}
+html[data-skin=profundo] .lbl[style*="color:#7d8b96"]{color:#d3e6e9!important}html[data-skin=profundo] .seg.best{background:#04303fd9}html[data-skin=profundo] :is(details.perf,#info,#guia){background:#08445a}
 html[data-skin] .hRow{gap:12px}html[data-skin] .hKn span{font-size:16px;margin-left:3px}
 html[data-skin=laguna] .now>div:first-child>b[style*="color:#ffd166"]{color:#c77700!important}html[data-skin=laguna] .now>div:first-child>b[style*="color:#06d6a0"]{color:#00957a!important}
 /* letra: Geist en todo, números livianos */
