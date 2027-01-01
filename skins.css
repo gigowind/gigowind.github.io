@@ -1,0 +1,97 @@
+/* Skins de GigoWind . laguna = claro, de día; profundo = oscuro, de noche */
+html[data-skin]{--r:22px;--f:Geist,"Segoe UI Variable Display",Roboto,system-ui,sans-serif;--fn:var(--f)}
+html[data-skin=laguna]{--bg:#e6f3f2;--card:#fff;--card2:#d9ecec;--ink:#06303f;--mut:#4a6f7c;--acc:#0b7285;--onacc:#fff;--hero:#0b6b7d;--onhero:#fff;--sun:#ffc233;--line:#06303f1f;--dial:#eef8f7;--sh:0 1px 2px #06303f14,0 8px 24px #06303f14}
+html[data-skin=profundo]{--bg:#03151d;--card:#0a2733;--card2:#123845;--ink:#eef9fa;--mut:#8db4c0;--acc:#1fe0b3;--onacc:#03151d;--hero:#1fe0b3;--onhero:#03222b;--sun:#ffd166;--line:#ffffff17;--dial:#061c26;--sh:none}
+html[data-skin]{background:var(--bg)}
+html[data-skin] body{font-family:var(--f);font-size:16px}
+html[data-skin=laguna]{color-scheme:light}
+/* encabezado */
+html[data-skin] h1{font-weight:600;margin:4px 0 10px}html[data-skin] h1 span{color:var(--mut)!important;font-weight:400!important}
+html[data-skin] h2{font-size:20px;font-weight:600;margin:24px 0 10px}
+html[data-skin] .gear{background:var(--card);border-radius:50%;width:44px;height:44px;padding:0;font-size:20px;box-shadow:var(--sh)}
+html[data-skin] .spotSel select{background:var(--card);color:var(--ink);border-radius:var(--r);padding:12px 16px;font-weight:600;box-shadow:var(--sh)}
+html[data-skin] select option,html[data-skin] select optgroup{background:#fff;color:#06303f}
+/* ahora: viento y dirección arriba, kite en una franja */
+html[data-skin] #ahora>div:first-child{font-size:14px!important;font-weight:500!important;color:var(--mut);margin:16px 2px 0!important}
+html[data-skin] .now{grid-template-columns:1.15fr 1fr;gap:0;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin:8px 0 14px}
+html[data-skin] .now>div{background:none!important;border:0;box-shadow:none;border-radius:0!important;padding:16px 12px;color:var(--mut)}
+html[data-skin] .now>div:first-child{align-items:flex-start;padding-left:18px;text-align:left}
+html[data-skin] .now>div:first-child>b{font-family:var(--fn);font-size:56px!important;line-height:.9;letter-spacing:-.04em;margin:2px 0 6px}
+html[data-skin] .now>div:first-child>b small{font-size:20px;letter-spacing:0;margin-left:4px}
+html[data-skin] .now .mt2{border-top:1px solid var(--line);text-align:left;margin-top:12px;padding:10px 0 0}html[data-skin] .now .mt2>span:first-child{display:none}
+html[data-skin] #nowD svg{max-width:124px!important;margin-top:4px!important}
+html[data-skin] .now #recK{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;grid-auto-flow:row;gap:0 12px;align-items:center;text-align:left;padding:12px 18px;background:var(--card2)!important}
+html[data-skin] #recK>*{grid-column:1}html[data-skin] #recK .kbig{grid-column:2;grid-row:1/5;font-family:var(--fn);font-size:32px!important;margin:0}html[data-skin] .kcat{margin:0}html[data-skin] .kmod{font-size:17px}
+/* días */
+html[data-skin] .tabs{margin:14px -14px;padding:0 14px}
+html[data-skin] .tabs button{background:var(--card);color:var(--ink);border-radius:99px;font-family:inherit;font-weight:500;padding:11px 16px}
+html[data-skin] .tabs button.on{background:var(--acc);color:var(--onacc);font-weight:600}
+/* cartel */
+html[data-skin] .hero{background:var(--hero);color:var(--onhero);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+html[data-skin] .hero :is(.hUse,.tam){color:inherit}
+html[data-skin] .hTit{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;opacity:1}
+html[data-skin] .hRow{margin:6px 0 8px;flex-wrap:nowrap}
+html[data-skin] .hHs{font-family:var(--fn);font-size:31px;font-weight:600}html[data-skin] .hKn{font-family:var(--fn);font-size:44px}
+html[data-skin] .hUse{font-size:18px}html[data-skin] .hSm{font-size:15px;opacity:.9}html[data-skin] .hAv{background:#00000024;border-radius:99px;padding:5px 12px;font-size:14px}
+html[data-skin] .hero.no{background:var(--card);color:var(--ink)}html[data-skin] .hero.no b{font-family:var(--fn);font-size:30px;margin:4px 0}
+html[data-skin] .clima{background:none!important;border:0;box-shadow:none;padding:4px 4px!important;font-size:15px!important;color:var(--ink)}
+/* semana, tramos y desplegables */
+html[data-skin] :is(.sem,.hxh){background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 18px;margin:10px 0}
+html[data-skin] :is(.semT,.hxh summary){font-size:17px;font-weight:600;margin:0}
+html[data-skin] .hxh>summary{list-style:none;display:flex;justify-content:space-between;align-items:center}html[data-skin] .hxh>summary::-webkit-details-marker{display:none}
+html[data-skin] .hxh>summary:after{content:"▾";opacity:.7;transition:transform .2s}html[data-skin] .hxh[open]>summary:after{transform:rotate(180deg)}
+html[data-skin] .semR{border-top-color:var(--line)}html[data-skin] .semR.top{background:var(--card2)}html[data-skin] .semK{font-family:var(--fn)}
+html[data-skin] .seg{background:var(--card);border-radius:var(--r);border-left-width:8px;box-shadow:var(--sh);margin:8px 0}
+html[data-skin] .seg.best{outline:0;background:var(--card2)}
+html[data-skin] .seg .hr .kn{font-family:var(--fn);font-size:32px!important}html[data-skin] .seg .sm{color:var(--mut)!important;font-size:14px!important;font-weight:400}
+html[data-skin] .h{border-bottom-color:var(--line)}html[data-skin] .h .bar{border-radius:99px;padding-left:12px}
+html[data-skin] details.pas>summary{font-size:15px}
+html[data-skin] .links a{background:var(--card2);color:var(--ink)}
+html[data-skin] .inst button{border-radius:99px;font-family:inherit}html[data-skin] .inst .bi{background:var(--acc);color:var(--onacc)}html[data-skin] .inst .bc{background:var(--card);color:var(--ink)}
+/* perfil, info y guía */
+html[data-skin] :is(details.perf,#info,#guia){background:var(--bg);color:var(--ink)}html[data-skin] :is(details.perf .x,#info .x,.volver){background:var(--acc);color:var(--onacc)}html[data-skin] #guia .x{color:var(--ink)}
+html[data-skin] .perf .cfg :is(label,.eqbox),html[data-skin] details.adv{background:var(--card);border-radius:16px}
+html[data-skin] :is(.eqsel button,.eqrow select,.eqrow input){background:var(--card2);color:var(--ink)}html[data-skin] .eqsel button.on{background:var(--card2);color:var(--acc);border-color:var(--acc)}
+html[data-skin] .eqrow{border-bottom-color:var(--line)}
+html[data-skin] :is(button,select,summary,a):focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* dibujos (rosa y marea) */
+html[data-skin] .now circle[fill="#062c3d"]{fill:var(--dial);stroke:var(--line)}html[data-skin] .now circle[fill=none]{stroke:var(--line)}
+html[data-skin] text[fill="#e6f4f1"],html[data-skin] text[fill="#eaf6fb"]{fill:var(--ink)}html[data-skin] text:is([fill="#9cc3d3"],[fill="#8fb8c9"]){fill:var(--mut)}
+/* claro: los colores del viento, más oscuros cuando son letra */
+html[data-skin=laguna] :is(b,span,.lbl)[style*="color:#ffd166"]{color:#9a6400!important}
+html[data-skin=laguna] :is(b,span,.lbl)[style*="color:#f8961e"]{color:#b85600!important}
+html[data-skin=laguna] :is(b,span,.lbl)[style*="color:#a7e163"]{color:#3f7a0a!important}
+html[data-skin=laguna] :is(b,span,.lbl)[style*="color:#06d6a0"]{color:#007a5e!important}
+html[data-skin=laguna] :is(b,span,.lbl)[style*="color:#ef476f"]{color:#c81e4a!important}
+html[data-skin=laguna] :is(b,span,.lbl)[style*="color:#c77dff"]{color:#7c34c4!important}
+html[data-skin=laguna] :is(b,span,.lbl):is([style*="color:#7d8b96"],[style*="color:#4cc9f0"]){color:#4a6470!important}
+html[data-skin=laguna] b[style*="color:#ffffff"]{color:var(--ink)!important}
+html[data-skin=laguna] .now text[fill="#06d6a0"]{fill:#007a5e}html[data-skin=laguna] .now text[fill="#ffd166"]{fill:#9a6400}html[data-skin=laguna] .now line[stroke="#3b5566"]{stroke:#c3d8da}
+html[data-skin=laguna] #mareas rect{fill:#0b728512}html[data-skin=laguna] #mareas line[stroke="#ffd166"]{stroke:#e09a00}
+html[data-skin=profundo] .lbl[style*="color:#7d8b96"]{color:#9fb3bd!important}
+html[data-skin] .hRow{gap:12px}html[data-skin] .hKn span{font-size:16px;margin-left:3px}
+html[data-skin=laguna] .now>div:first-child>b[style*="color:#ffd166"]{color:#c77700!important}html[data-skin=laguna] .now>div:first-child>b[style*="color:#06d6a0"]{color:#00957a!important}
+/* letra: Geist en todo, números livianos */
+html[data-skin] body{letter-spacing:-.011em}
+html[data-skin] :is(.now>div:first-child>b,.kbig,.hKn,.semK,.seg .kn,.hero.no b){font-weight:500!important;letter-spacing:-.05em}
+html[data-skin] .hHs{font-size:28px;font-weight:500;letter-spacing:-.04em}html[data-skin] .hKn{font-size:38px}
+html[data-skin] :is(.hUse,.hTit,.semT,.hxh summary,h2,.seg .lbl,.semD,.seg .hr b){font-weight:600;letter-spacing:-.015em}html[data-skin] .hSm{font-weight:400}
+html[data-skin] .now span[style*="font-weight:600"]{font-weight:500!important}
+html[data-skin] :is(.kn,.semK,.now b) small{letter-spacing:0;margin-left:4px;font-weight:500}
+html[data-skin] .semR{grid-template-columns:78px 1fr auto}html[data-skin] .semH{white-space:nowrap}
+/* ahora: nudos | marea | dirección */
+html[data-skin] .now:has(#nowT){grid-template-columns:1fr auto 1fr}
+html[data-skin] .now>div:not(#recK){padding:14px 8px}html[data-skin] .now>div:first-child{padding-left:18px!important}html[data-skin] .now>#nowD{padding-right:12px!important}
+html[data-skin] .now>div:first-child>b{font-size:52px!important}html[data-skin] #nowD svg{max-width:108px!important}
+#nowT .mL{white-space:nowrap}#nowT .mL i{font-style:normal;font-size:13px}html[data-skin] #nowT .mL b{display:inline;font-size:17px;font-weight:600;letter-spacing:-.02em}
+html[data-skin] #nowT .mS{color:var(--ink);font-size:13px;font-weight:500;background:var(--card2);border-radius:99px;padding:3px 10px;margin:6px 0;white-space:nowrap}
+/* qué hacer ahora: navegar, justito, esperar o no */
+html[data-skin]{--go:var(--hero);--ongo:var(--onhero)}html[data-skin] .now #recK.dec{grid-column:1/-1;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:14px;padding:16px 18px;color:var(--ink);background:var(--card2)!important}
+html[data-skin] .now #recK.si{background:var(--go)!important;color:var(--ongo)}html[data-skin] .now #recK.justo{background:#ffd166!important;color:#06303f}
+#recK .dT b,#recK .dK b{color:inherit!important;white-space:normal}html[data-skin] #recK .dT b{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}html[data-skin] #recK .dT>span{font-size:14px;margin-top:3px;color:inherit;opacity:.88}html[data-skin] #recK .dT>span span{display:inline;font-size:inherit}
+#recK .dK{text-align:right;flex:none}html[data-skin] #recK .dK b{font-size:30px;font-weight:500;letter-spacing:-.04em;line-height:1}html[data-skin] #recK .dK small{display:block;font-size:13px;margin-top:3px}
+/* perfil corto: año y color del kite no hacen falta para el pronóstico */
+.eqX{display:none}html[data-skin] #masP{background:none;padding:4px 2px}html[data-skin] #masP>summary{font-weight:500;padding:8px}html[data-skin] #perfLine{font-size:15px;margin:10px 2px}
+#regErr{flex-basis:100%;color:#c81e4a;font-weight:600}#regErr:empty{display:none}html[data-skin=profundo] #regErr{color:#ff8fa8}.perf .cfg label:has([aria-invalid=true]){outline:2px solid #ef476f}
+h1 #bSol{margin-left:auto}h1 #bSol+#bCfg{margin-left:8px}
+h1{font-size:20px!important}h1 .gear{width:40px!important;height:40px!important;flex:none}
